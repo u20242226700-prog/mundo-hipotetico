@@ -247,6 +247,7 @@ línea minimalista. Una serie mantiene el mismo estilo en sus 3 capítulos.
      "UCqsGAe0RrAMLlnqiTBt9jPA"`, `title`, `text` (descripción), `tags`, `privacyStatus "public"`, `categoryId` 24
      (Entretenimiento) o 23 (Comedia) para Shorts; `publishAt` (ISO con -05:00) si es para una hora futura.
   3. `vidiq_social_post_publish` (postId + revision) → `vidiq_social_post_status` hasta `completed` → `postUrl`.
+- **Cola:** antes de producir, lee `pendientes.md` y publica primero lo atrasado (más viejo primero).
 - Límite del plan gratis de vidIQ: **3 subidas a YouTube por día** (se reinicia a medianoche hora Pacífico) — alcanza para
   08:00 + 18:00 + el largo del domingo. Un Short = video vertical ≤ 3 min con #shorts en título o descripción.
 - TikTok: Daniel pidió conectarlo a vidIQ (2026-11-30). Revisa `vidiq_social_account_list`; si TikTok aparece con
