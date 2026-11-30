@@ -239,6 +239,20 @@ línea minimalista. Una serie mantiene el mismo estilo en sus 3 capítulos.
   sin id, no se publicó: reprograma solo TikTok con `autoPublish: true` y avisa a Daniel.
 - La cuenta real de TikTok es **@mundohipotetico.es** (la @mundohipotetico sin ".es" es de otra persona).
 
+### Alternativa GRATIS si Metricool falla (Daniel, 2026-11-30: "si no se suben los videos busca una alternativa gratis"; eligió "usar vidIQ sin preguntar")
+- Si Metricool devuelve ERROR ("You have reached your Metricool account limit" u otro), publica en **YouTube por vidIQ** SIN
+  preguntar y luego avisa a Daniel con el enlace. Flujo (0 créditos):
+  1. `vidiq_video_upload` con `url` = link raw de GitHub del video → `uploadId`.
+  2. `vidiq_social_post_draft_create`: media `[{type:"video", id:uploadId}]`, destino YOUTUBE `platformAccountId
+     "UCqsGAe0RrAMLlnqiTBt9jPA"`, `title`, `text` (descripción), `tags`, `privacyStatus "public"`, `categoryId` 24
+     (Entretenimiento) o 23 (Comedia) para Shorts; `publishAt` (ISO con -05:00) si es para una hora futura.
+  3. `vidiq_social_post_publish` (postId + revision) → `vidiq_social_post_status` hasta `completed` → `postUrl`.
+- Límite del plan gratis de vidIQ: **3 subidas a YouTube por día** (se reinicia a medianoche hora Pacífico) — alcanza para
+  08:00 + 18:00 + el largo del domingo. Un Short = video vertical ≤ 3 min con #shorts en título o descripción.
+- TikTok: Daniel pidió conectarlo a vidIQ (2026-11-30). Revisa `vidiq_social_account_list`; si TikTok aparece con
+  `canPublish: true`, publica también ahí (privacyLevel PUBLIC_TO_EVERYONE, allowComment true, musicUsageConfirmed true e
+  isAiGenerated true solo si Daniel ya confirmó esas opciones; si no, pregúntale una vez y anótalo aquí).
+
 ## Responder comentarios (Daniel, 2026-11-13: "quiero que tú respondas comentarios")
 - **YouTube:** canal conectado a vidIQ con permiso de respuesta (canal UCqsGAe0RrAMLlnqiTBt9jPA, verificado
   `canReply: true` el 2026-11-13). Flujo: `vidiq_video_comments` (5 créditos) de los últimos videos → busca
