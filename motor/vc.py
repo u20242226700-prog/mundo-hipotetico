@@ -138,8 +138,8 @@ def nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0
     bob = S(6) * math.sin(t * 2.6)
     def Y(dy): return y - S(dy) * sq + (bob if dy > 230 else 0)
     def LX(dx, dy): return x + S(dx) * st + lean * S(dy) * 0.25
-    pants = {"sudadera": (40, 52, 92), "pirata": (60, 44, 36), "heladero": (44, 46, 60), "vikingo": (96, 70, 48), "vikingo_coach": (96, 70, 48), "astronauta": (226, 228, 236), "piloto": (70, 64, 60), "marinero": (246, 246, 250), "explorador": (150, 122, 80), "vaquero": (58, 84, 140), "maquinista": (58, 92, 150), "azteca": SKIN, "pieles": (128, 88, 58), "obrero": (92, 74, 56)}.get(traje, (40, 52, 92))
-    shoe = {"sudadera": (30, 30, 40), "pirata": (24, 20, 20), "astronauta": (120, 126, 140), "explorador": (92, 60, 36), "vaquero": (120, 70, 36), "maquinista": (60, 40, 30), "azteca": (150, 96, 50), "pieles": (236, 230, 220), "obrero": (110, 70, 40)}.get(traje, (30, 30, 40))
+    pants = {"sudadera": (40, 52, 92), "pirata": (60, 44, 36), "heladero": (44, 46, 60), "vikingo": (96, 70, 48), "vikingo_coach": (96, 70, 48), "astronauta": (226, 228, 236), "piloto": (70, 64, 60), "marinero": (246, 246, 250), "explorador": (150, 122, 80), "vaquero": (58, 84, 140), "maquinista": (58, 92, 150), "azteca": SKIN, "pieles": (128, 88, 58), "obrero": (92, 74, 56), "samurai": (62, 62, 84)}.get(traje, (40, 52, 92))
+    shoe = {"sudadera": (30, 30, 40), "pirata": (24, 20, 20), "astronauta": (120, 126, 140), "explorador": (92, 60, 36), "vaquero": (120, 70, 36), "maquinista": (60, 40, 30), "azteca": (150, 96, 50), "pieles": (236, 230, 220), "obrero": (110, 70, 40), "samurai": (196, 160, 110)}.get(traje, (30, 30, 40))
     # piernas
     for sx in (-1, 1):
         dr.rrect(LX(sx * 35 - 18, 230), Y(230), LX(sx * 35 + 18, 10), Y(10), S(14), pants)
@@ -287,6 +287,19 @@ def nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0
         dr.poly([(LX(-112, 470), Y(470)), (LX(-40, 470), Y(470)), (LX(-118, 300), Y(300))], (230, 120, 60))
         dr.ell(LX(-70, 446), Y(446), S(26), S(26), TURQ); dr.ell(LX(-70, 446), Y(446), S(11), S(11), (180, 250, 255), nolin=True)
         armc = wt
+    elif traje == "samurai":   # samurái: kimono índigo con cuello blanco cruzado, obi turquesa, hakama gris ancho (abajo)
+        ind = (44, 62, 120); ind_d = (32, 46, 92); wt = (246, 244, 236)
+        dr.poly([(LX(-70, 230), Y(230)), (LX(-130, 60), Y(60)), (LX(-10, 60), Y(60)), (LX(0, 200), Y(200)), (LX(10, 60), Y(60)), (LX(130, 60), Y(60)), (LX(70, 230), Y(230))], (62, 62, 84))
+        for k in range(4): dr.line([(LX(-100 + k * 30, 210), Y(210)), (LX(-120 + k * 30, 70), Y(70))], (48, 48, 66), S(5), nolin=True)
+        for k in range(4): dr.line([(LX(10 + k * 30, 210), Y(210)), (LX(20 + k * 32, 70), Y(70))], (48, 48, 66), S(5), nolin=True)
+        dr.rrect(tx0, ty0, tx1, ty1 + S(10), S(80), ind, True)
+        dr.poly([(LX(-60, 470), Y(470)), (LX(-30, 470), Y(470)), (LX(40, 280), Y(280)), (LX(10, 280), Y(280))], wt)
+        dr.poly([(LX(60, 470), Y(470)), (LX(30, 470), Y(470)), (LX(-4, 370), Y(370)), (LX(14, 340), Y(340))], wt)
+        dr.poly([(LX(-30, 470), Y(470)), (LX(30, 470), Y(470)), (LX(25, 330), Y(330)), (LX(-25, 330), Y(330))], ind_d, nolin=True)
+        dr.rrect(LX(-116, 268), Y(268), LX(116, 222), Y(222), S(8), TURQ)
+        dr.rrect(LX(-116, 250), Y(250), LX(116, 240), Y(240), S(3), TURQ_D, nolin=True)
+        dr.ell(LX(-60, 400), Y(400), S(16), S(16), wt, nolin=True)
+        armc = ind
     elif traje == "pieles":   # Edad de Hielo: abrigo de piel con manchas, cuello y bordes de piel blanca, cinturón de cuerda turquesa con colmillo
         fur = (176, 128, 84); fur_d = (140, 98, 62); wfur = (244, 240, 232)
         dr.rrect(tx0 - S(8), ty0, tx1 + S(8), ty1 + S(40), S(80), fur, True)
@@ -435,6 +448,14 @@ def nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0
         dr.rrect(hx - S(192), hy - S(158), hx + S(192), hy - S(116), S(12), (196, 52, 44))
         dr.rrect(hx - S(40), hy - S(176), hx + S(40), hy - S(100), S(12), TURQ)
         dr.ell(hx, hy - S(138), S(16), S(16), (180, 250, 255), nolin=True)
+    if traje == "samurai":   # moño chonmage + hachimaki (cinta) turquesa con nudo y puntas
+        dr.rrect(hx - S(34), hy - S(250), hx + S(34), hy - S(170), S(20), HAIR)
+        dr.rrect(hx - S(60), hy - S(262), hx + S(60), hy - S(228), S(16), HAIR)
+        dr.rrect(hx - S(196), hy - S(132), hx + S(196), hy - S(92), S(14), TURQ)
+        dr.ell(hx - S(150), hy - S(112), S(26), S(24), TURQ_D)
+        fl = math.sin(t * 6) * S(14)
+        dr.poly([(hx - S(160), hy - S(118)), (hx - S(290), hy - S(80) + fl), (hx - S(280), hy - S(50) + fl), (hx - S(150), hy - S(100))], TURQ)
+        dr.poly([(hx - S(160), hy - S(108)), (hx - S(260), hy - S(20) - fl), (hx - S(236), hy - S(4) - fl), (hx - S(146), hy - S(96))], TURQ)
     if traje == "pieles":   # gorro de piel con orejeras, borde de piel blanca y cuenta turquesa
         fur = (176, 128, 84)
         for sx in (-1, 1): dr.rrect(hx + sx * S(196) - S(30), hy - S(100), hx + sx * S(196) + S(30), hy + S(50), S(26), fur)
