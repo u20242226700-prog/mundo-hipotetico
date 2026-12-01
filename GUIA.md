@@ -312,6 +312,9 @@ línea minimalista. Una serie mantiene el mismo estilo en sus 3 capítulos.
   (4) CTA de palabra además del 1/2 cuando no hay votación (ej. "Comenta ROMA y lo hago"); (5) estilo pixel/voxel con fondo de
   cuadrícula como estilo para rotar — OBLIGATORIO si gana la serie "Nico atrapado en un VIDEOJUEGO" (o en un 08:00 de prueba);
   (6) inspira el pipeline: revisar retención/gancho, título y miniatura antes de publicar (vidIQ score_title cuando haya créditos).
+- (2026-12-01) Reel DftxV0BBkx5 (https://www.instagram.com/reel/DftxV0BBkx5/): PENDIENTE de analizar. Instagram no abre desde
+  aquí y vidIQ watch_shortform cuesta 10 créditos (quedan 5; se recargan el 12-dic). Analizarlo el 12-dic o cuando Daniel
+  mande capturas/descripción, y anotar la lección.
 - Nuevas referencias que mande Daniel: añadirlas aquí con su lección.
 
 ## Redes
