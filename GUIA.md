@@ -299,8 +299,19 @@ línea minimalista. Una serie mantiene el mismo estilo en sus 3 capítulos.
   (ej. "Historias de Roma" 2,4 M en 1 mes, "Misterios del mar", "Abuelos y la IA") y copia la **fórmula**
   (formato, ritmo, título, miniatura), no el contenido. Estética: personajes 3D tipo juguete, iluminación de
   ambiente (lámpara cálida vs luz verde de monitores), paneles de UI con brillo. LECCIÓN → ver "Outliers" en el estudio.
-- (2026-12-01) Reel De6w8idDi_a (https://www.instagram.com/reel/De6w8idDi_a/): Daniel dijo "ten en cuenta esto". Instagram no se
-  puede abrir desde aquí (bloqueado); PENDIENTE: que Daniel diga qué tomar (estilo, formato, tema, ritmo) y anotar la lección.
+- **@bastiankra.ia (De6w8idDi_a, 2026-12-01, Daniel: "ten en cuenta esto")** — analizado con vidIQ (watch_shortform, 10 créditos).
+  Tema: un repo gratis de 11 "skills" de Claude para un canal de YouTube (guiones, miniaturas, edición, retención, detective de
+  competencia). Fórmula: gancho aspiracional con palabra gigante ("MILLONARIO") + lluvia de billetes; novato ingenuo vs mentor que
+  lo aterriza ("son 11 trabajos"); 69 s, cortes cada 1,5–2,5 s. ESTILO: pixel art / voxel tipo Crossy Road–Minecraft, fondo verde
+  oscuro con cuadrícula, acentos verde lima/amarillo neón, tarjetas tipo ventana de app, barras de progreso de videojuego.
+  Elenco grande: muchos personajes secundarios, cada uno dice 1 frase cómica con voz propia. Subtítulo tipo karaoke en píldora
+  oscura CON EL NOMBRE de quien habla (IZAN, PACO, LOLI…). Etiqueta de sección arriba a la izquierda. SFX de videojuego
+  (cha-ching, pops, power-up). CTA con palabra clave: "Comenta «IA» y te paso…".
+  LECCIONES para Nico: (1) poner el NOMBRE del personaje que habla junto al subtítulo; (2) etiqueta de sección/fase arriba
+  ("PASO 1", "HORA 1", "DÍA 3") y barras/contadores que avanzan; (3) más personajes secundarios con 1 chiste propio cada uno;
+  (4) CTA de palabra además del 1/2 cuando no hay votación (ej. "Comenta ROMA y lo hago"); (5) estilo pixel/voxel con fondo de
+  cuadrícula como estilo para rotar — OBLIGATORIO si gana la serie "Nico atrapado en un VIDEOJUEGO" (o en un 08:00 de prueba);
+  (6) inspira el pipeline: revisar retención/gancho, título y miniatura antes de publicar (vidIQ score_title cuando haya créditos).
 - Nuevas referencias que mande Daniel: añadirlas aquí con su lección.
 
 ## Redes
