@@ -299,6 +299,8 @@ línea minimalista. Una serie mantiene el mismo estilo en sus 3 capítulos.
   (ej. "Historias de Roma" 2,4 M en 1 mes, "Misterios del mar", "Abuelos y la IA") y copia la **fórmula**
   (formato, ritmo, título, miniatura), no el contenido. Estética: personajes 3D tipo juguete, iluminación de
   ambiente (lámpara cálida vs luz verde de monitores), paneles de UI con brillo. LECCIÓN → ver "Outliers" en el estudio.
+- (2026-12-01) Reel De6w8idDi_a (https://www.instagram.com/reel/De6w8idDi_a/): Daniel dijo "ten en cuenta esto". Instagram no se
+  puede abrir desde aquí (bloqueado); PENDIENTE: que Daniel diga qué tomar (estilo, formato, tema, ritmo) y anotar la lección.
 - Nuevas referencias que mande Daniel: añadirlas aquí con su lección.
 
 ## Redes
