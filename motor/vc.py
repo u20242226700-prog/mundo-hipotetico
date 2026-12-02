@@ -206,20 +206,21 @@ def tinta(dr, ink_w=6, sat=1.3):
         # 1) luz de borde (rim): mi vecino hacia la luz es una forma de ATRÁS → estoy en el borde iluminado
         r = LUZ["rim_px"] * z
         tw = _shift(ids, ly * r, lx * r)
-        rim = act & big & (tw < ids) & ~nl
+        rim = act & big & (tw < ids) & (_shift(key, ly * r, lx * r, -1) != key) & ~nl
         # el borde iluminado conserva el color de la forma (más claro y un poco cálido), no se vuelve gris
         f[rim] = f[rim] * (1 + LUZ["rim_a"]) + np.array(LUZ["rim"], np.float32) * LUZ["rim_a"] * 0.25
         # 2) sombra propia en dos tonos (cel): mi vecino lejos de la luz es una forma de atrás
         d = LUZ["form_px"] * z
         aw = _shift(ids, -ly * d, -lx * d)
         aw2 = _shift(ids, -ly * d * 0.5, -lx * d * 0.5)
-        form = act & (A > 2500) & ((aw < ids) | (aw2 < ids)) & ~nl & ~rim
+        kd = (_shift(key, -ly * d, -lx * d, -1) != key) | (_shift(key, -ly * d * 0.5, -lx * d * 0.5, -1) != key)
+        form = act & (A > 2500) & ((aw < ids) | (aw2 < ids)) & kd & ~nl & ~rim
         f[form] *= np.array(LUZ["form_tint"], np.float32) * LUZ["form_k"]
         f[form & _DOTS2] *= 0.97
         # 3) sombra proyectada: una forma de actor grande, más adelante y hacia la luz, me tapa
         c = LUZ["cast_px"] * z
         tl = _shift(ids, ly * c, lx * c); tla = _shift(act.astype(np.uint8), ly * c, lx * c) > 0
-        cast = tla & (tl > ids) & (area[tl] > 0.25 * A) & (area[tl] > 4000) & ~nl
+        cast = tla & (tl > ids) & (area[tl] > 0.25 * A) & (area[tl] > 4000) & (_shift(key, ly * c, lx * c, -1) != key) & ~nl
         cast = cv2.GaussianBlur(cast.astype(np.float32), (0, 0), 2.0 * z) > 0.5
         f[cast] *= LUZ["cast_k"]
         f[cast & _DOTS] *= 0.85
@@ -295,6 +296,15 @@ def nico(dr, x, y, s, t, traje="sudadera", **kw):
     try: return _nico(dr, x, y, s, t, traje, **kw)
     finally: dr.capa = prev
 
+# Anatomía de Nico (se puede cambiar por episodio): HS = tamaño de cabeza, LEG = largo extra de piernas,
+# ancho = ancho del torso/hombros, pierna = grosor de piernas, panza = cuánto se ensancha abajo
+CUERPOS = {
+    "chibi":      dict(HS=0.90, LEG=34,  ancho=1.00, pierna=1.00, panza=0),
+    "aventurero": dict(HS=0.74, LEG=150, ancho=0.90, pierna=0.82, panza=0),
+    "redondito":  dict(HS=0.86, LEG=0,   ancho=1.18, pierna=1.15, panza=34),
+}
+CUERPO = dict(CUERPOS["chibi"])
+
 def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0.0, expr="happy", look=(0, 0),
          blink=None, squash=1.0, lean=0.0, sick=False, sweat=False):
     """(x, y) = pies. Altura ≈ 870*s. arms = ángulo de cada brazo en grados (0 = abajo, 90 = horizontal afuera,
@@ -303,15 +313,32 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
     S = lambda v: v * s
     def X(dx): return x + S(dx) * st + lean * S(-dx * 0 + 0)
     bob = S(6) * math.sin(t * 2.6)
-    def Y(dy): return y - S(dy) * sq + (bob if dy > 230 else 0)
+    C = CUERPO; LEG = C["LEG"]; AN = C["ancho"]; PI_ = C["pierna"]   # anatomía elegida
+    def Y(dy): return y - S(dy + LEG * clamp(dy / 200)) * sq + (bob if dy > 230 else 0)
+    def limb(p0, p1, w0, w1, col, nl=False):   # extremidad que se afina (polígono + puntas redondas)
+        dx_, dy_ = p1[0] - p0[0], p1[1] - p0[1]; L = math.hypot(dx_, dy_) + 1e-6
+        nx, ny = -dy_ / L, dx_ / L
+        dr.poly([(p0[0] + nx * w0 / 2, p0[1] + ny * w0 / 2), (p1[0] + nx * w1 / 2, p1[1] + ny * w1 / 2),
+                 (p1[0] - nx * w1 / 2, p1[1] - ny * w1 / 2), (p0[0] - nx * w0 / 2, p0[1] - ny * w0 / 2)], col, nolin=nl)
+        dr.ell(p0[0], p0[1], w0 / 2, w0 / 2, col, nolin=nl); dr.ell(p1[0], p1[1], w1 / 2, w1 / 2, col, nolin=nl)
+    TOR = [(0, 482), (46, 480), (90, 471), (114, 452), (122, 424), (118, 384), (106, 334), (100, 296), (104, 258), (112, 222), (108, 200), (86, 188), (0, 184)]
+    def torso(col, ext=0, shade=True):   # torso con forma (hombros redondos, cintura, cadera) en vez de un rectángulo
+        right = [(dx * AN + (C["panza"] * math.sin(math.pi * (dy - 184) / 300) if 184 < dy < 440 else 0), dy - (ext * (260 - dy) / 76 if dy < 260 else 0)) for dx, dy in TOR]
+        pts = [(LX(dx, dy), Y(dy)) for dx, dy in right] + [(LX(-dx, dy), Y(dy)) for dx, dy in reversed(right)]
+        dr.poly(pts, col, shade=shade)
     def LX(dx, dy): return x + S(dx) * st + lean * S(dy) * 0.25
     pants = {"sudadera": (40, 52, 92), "pirata": (60, 44, 36), "heladero": (44, 46, 60), "vikingo": (96, 70, 48), "vikingo_coach": (96, 70, 48), "astronauta": (226, 228, 236), "piloto": (70, 64, 60), "marinero": (246, 246, 250), "explorador": (150, 122, 80), "vaquero": (58, 84, 140), "maquinista": (58, 92, 150), "azteca": SKIN, "pieles": (128, 88, 58), "obrero": (92, 74, 56), "samurai": (62, 62, 84), "corredor": (206, 40, 46)}.get(traje, (40, 52, 92))
     shoe = {"sudadera": (30, 30, 40), "pirata": (24, 20, 20), "astronauta": (120, 126, 140), "explorador": (92, 60, 36), "vaquero": (120, 70, 36), "maquinista": (60, 40, 30), "azteca": (150, 96, 50), "pieles": (236, 230, 220), "obrero": (110, 70, 40), "samurai": (196, 160, 110)}.get(traje, (30, 30, 40))
     # piernas
-    for sx in (-1, 1):
-        dr.rrect(LX(sx * 35 - 18, 230), Y(230), LX(sx * 35 + 18, 10), Y(10), S(14), pants)
-        dr.ell(LX(sx * 46, 22), Y(22), S(44) * st, S(26), shoe)
-        dr.rrect(LX(sx * 46 - 46, 10), Y(10), LX(sx * 46 + 46, -4), Y(-4), S(8), (246, 244, 238))
+    for sx in (-1, 1):   # piernas que se afinan (muslo → rodilla → tobillo) y zapatillas grandes
+        hip, knee, ank = (LX(sx * 52 * AN, 230), Y(230)), (LX(sx * 50 * AN, 118), Y(118)), (LX(sx * 48 * AN, 34), Y(34))
+        limb(hip, knee, S(72 * PI_), S(58 * PI_), pants); limb(knee, ank, S(58 * PI_), S(48 * PI_), pants)
+        dr.ell(ank[0], ank[1] + S(6), S(26), S(12), tuple(int(c * 0.8) for c in pants))   # dobladillo
+        tx = LX(sx * 62, 24)
+        dr.poly([(LX(sx * 22, 46), Y(46)), (LX(sx * 70, 54), Y(54)), (LX(sx * 104, 34), Y(34)), (LX(sx * 108, 10), Y(10)), (LX(sx * 18, 8), Y(8))], shoe)
+        dr.ell(LX(sx * 82, 26), Y(26), S(28), S(20), (246, 244, 238) if shoe != (246, 244, 238) else (210, 210, 214))   # puntera
+        dr.rrect(LX(sx * 14, 14), Y(14), LX(sx * 112, -4), Y(-4), S(9), (246, 244, 238))   # suela
+        for k in range(2): dr.line([(LX(sx * 40, 40 + k * 0), Y(36 - k * 10)), (LX(sx * 62, 44), Y(42 - k * 10))], (230, 230, 236), S(5), nolin=True)
     if traje.startswith("vikingo"):   # vendas de cuero cruzadas en las piernas
         for sx in (-1, 1):
             for k in range(3): dr.line([(LX(sx * 35 - 18, 60 + k * 50), Y(60 + k * 50)), (LX(sx * 35 + 18, 85 + k * 50), Y(85 + k * 50))], (150, 110, 70), S(7))
@@ -321,7 +348,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
     tx0, tx1, ty0, ty1 = LX(-110, 470), LX(110, 200), Y(470), Y(200)
     if traje == "sudadera":
         dr.ell(LX(0, 478), Y(478), S(150) * st, S(56), TURQ_D)   # capucha detrás del cuello
-        dr.rrect(tx0, ty0, tx1, ty1, S(90), TURQ, True)
+        torso(TURQ)
         dr.rrect(LX(-104, 232), Y(232), LX(104, 200), Y(200), S(14), TURQ_D)   # resorte de abajo
         dr.poly([(LX(-70, 340), Y(340)), (LX(70, 340), Y(340)), (LX(86, 262), Y(262)), (LX(-86, 262), Y(262))], TURQ_D)   # bolsillo canguro
         dr.line([(LX(-60, 338), Y(338)), (LX(60, 338), Y(338))], (24, 120, 140), S(5), nolin=True)
@@ -330,7 +357,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
             dr.rrect(LX(sx * 1.1 - 6, 388), Y(388), LX(sx * 1.1 + 6, 364), Y(364), S(3), (190, 196, 206))
         armc = TURQ
     elif traje == "heladero":   # chaqueta blanca de heladero, delantal y moño turquesa
-        dr.rrect(tx0, ty0, tx1, ty1, S(90), (250, 250, 246), True)
+        torso((250, 250, 246))
         dr.rrect(LX(-96, 340), Y(340), LX(96, 196), Y(196), S(30), TURQ)
         for k in range(4): dr.rrect(LX(-96 + k * 52, 340), Y(340), LX(-76 + k * 52, 196), Y(196), S(4), (250, 250, 246))
         for sx in (-1, 1):
@@ -341,7 +368,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         armc = (250, 250, 246)
     elif traje == "ingeniero":   # camisa celeste + chaleco naranja con franjas reflectivas turquesa
         shirt = (170, 204, 236)
-        dr.rrect(tx0, ty0, tx1, ty1, S(90), shirt, True)
+        torso(shirt)
         for sx in (-1, 1):
             dr.poly([(LX(sx * 22, 462), Y(462)), (LX(sx * 108, 440), Y(440)), (LX(sx * 112, 205), Y(205)), (LX(sx * 22, 200), Y(200))], (250, 128, 30))
             for yy in (390, 300):
@@ -350,7 +377,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         armc = shirt
     elif traje.startswith("vikingo"):   # túnica roja, chaleco de piel, cinturón turquesa y silbato turquesa
         tun = (176, 52, 44)
-        dr.rrect(tx0, ty0, tx1, ty1 + S(30), S(80), tun, True)
+        torso(tun, 30)
         for sx in (-1, 1):
             dr.poly([(LX(sx * 30, 468), Y(468)), (LX(sx * 112, 446), Y(446)), (LX(sx * 116, 215), Y(215)), (LX(sx * 40, 215), Y(215))], (150, 112, 74))
             for k in range(5): dr.ell(LX(sx * 76, 430 - k * 48), Y(430 - k * 48), S(16), S(10), (186, 150, 104))
@@ -362,7 +389,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         armc = tun
     elif traje == "astronauta":   # traje espacial blanco: panel de control, cinturón y hombreras turquesa
         suit = (236, 238, 246)
-        dr.rrect(tx0, ty0, tx1, ty1 + S(20), S(80), suit, True)
+        torso(suit, 20)
         dr.rrect(LX(-62, 420), Y(420), LX(62, 320), Y(320), S(14), (90, 100, 120))
         for k, c in enumerate(((230, 60, 60), (250, 200, 50), (60, 200, 110))): dr.ell(LX(-34 + k * 34, 395), Y(395), S(11), S(11), c)
         dr.rrect(LX(-40, 360), Y(360), LX(40, 338), Y(338), S(4), (120, 220, 240))
@@ -372,7 +399,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         armc = suit
     elif traje == "piloto":   # chaqueta de aviador marrón, cuello de borrego, bufanda turquesa
         jac = (150, 92, 52)
-        dr.rrect(tx0, ty0, tx1, ty1 + S(10), S(80), jac, True)
+        torso(jac, 10)
         dr.line([(LX(0, 440), Y(440)), (LX(0, 205), Y(205))], (110, 64, 36), S(8))
         for sx in (-1, 1):
             dr.rrect(LX(sx * 40 - 30, 330), Y(330), LX(sx * 40 + 30, 285), Y(285), S(6), (126, 74, 40))
@@ -384,7 +411,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         armc = jac
     elif traje == "marinero":   # capitán de barco: chaqueta azul marino, botones dorados, pañuelo turquesa
         nav = (36, 52, 104)
-        dr.rrect(tx0, ty0, tx1, ty1 + S(10), S(80), nav, True)
+        torso(nav, 10)
         dr.poly([(LX(-40, 470), Y(470)), (LX(40, 470), Y(470)), (LX(0, 380), Y(380))], (250, 250, 250))
         dr.poly([(LX(-46, 468), Y(468)), (LX(46, 468), Y(468)), (LX(0, 420), Y(420))], TURQ)
         dr.poly([(LX(-6, 425), Y(425)), (LX(-34, 360), Y(360)), (LX(0, 372), Y(372))], TURQ_D)
@@ -396,7 +423,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         armc = nav
     elif traje == "explorador":   # explorador de safari: camisa caqui con bolsillos, pañuelo turquesa, cinturón con cantimplora
         kh = (214, 186, 128)
-        dr.rrect(tx0, ty0, tx1, ty1 + S(10), S(80), kh, True)
+        torso(kh, 10)
         dr.line([(LX(0, 450), Y(450)), (LX(0, 205), Y(205))], (180, 152, 98), S(6))
         for sx in (-1, 1):
             dr.rrect(LX(sx * 52 - 32, 400), Y(400), LX(sx * 52 + 32, 340), Y(340), S(6), (196, 166, 110))
@@ -410,7 +437,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         armc = kh
     elif traje == "vaquero":   # vaquero: camisa roja a cuadros, chaleco de cuero, pañuelo turquesa, hebilla turquesa
         sh = (196, 60, 52)
-        dr.rrect(tx0, ty0, tx1, ty1 + S(10), S(80), sh, True)
+        torso(sh, 10)
         for k in range(4):
             dr.line([(LX(-104, 440 - k * 60), Y(440 - k * 60)), (LX(104, 440 - k * 60), Y(440 - k * 60))], (160, 40, 40), S(6), nolin=True)
         for sx in (-1, 1):
@@ -423,7 +450,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         armc = sh
     elif traje == "maquinista":   # maquinista de tren: camisa gris, overol de mezclilla con tirantes, pañuelo turquesa, reloj de bolsillo
         shirt = (214, 210, 200); den = (58, 92, 150)
-        dr.rrect(tx0, ty0, tx1, ty1 + S(10), S(80), shirt, True)
+        torso(shirt, 10)
         dr.rrect(LX(-80, 380), Y(380), LX(80, 196), Y(196), S(16), den)
         for k in range(5): dr.line([(LX(-64 + k * 32, 372), Y(372)), (LX(-64 + k * 32, 204), Y(204))], (80, 116, 172), S(4), nolin=True)
         for sx in (-1, 1):
@@ -438,7 +465,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         armc = shirt
     elif traje == "obrero":   # obrero de represa (años 30): camisa caqui arremangada, tirantes, cinturón de herramientas turquesa con martillo
         shirt = (204, 178, 124)
-        dr.rrect(tx0, ty0, tx1, ty1 + S(10), S(84), shirt, True)
+        torso(shirt, 10)
         dr.poly([(LX(-34, 470), Y(470)), (LX(34, 470), Y(470)), (LX(0, 420), Y(420))], (236, 220, 180))
         for k in range(3): dr.ell(LX(0, 400 - k * 50), Y(400 - k * 50), S(8), S(8), (120, 96, 60))
         for sx in (-1, 1): dr.line([(LX(sx * 58, 210), Y(210)), (LX(sx * 70, 466), Y(466))], (110, 70, 40), S(16))
@@ -450,7 +477,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         armc = shirt
     elif traje == "azteca":   # azteca: túnica blanca de algodón (xicolli) con greca roja, faja turquesa y broche de turquesa en la capa
         wt = (248, 244, 230); red = (196, 52, 44)
-        dr.rrect(tx0, ty0, tx1, ty1 + S(30), S(80), wt, True)
+        torso(wt, 30)
         for k in range(6):
             xx = -100 + k * 40
             dr.poly([(LX(xx, 200), Y(200)), (LX(xx + 20, 226), Y(226)), (LX(xx + 40, 200), Y(200))], red)
@@ -465,7 +492,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         dr.poly([(LX(-70, 230), Y(230)), (LX(-130, 60), Y(60)), (LX(-10, 60), Y(60)), (LX(0, 200), Y(200)), (LX(10, 60), Y(60)), (LX(130, 60), Y(60)), (LX(70, 230), Y(230))], (62, 62, 84))
         for k in range(4): dr.line([(LX(-100 + k * 30, 210), Y(210)), (LX(-120 + k * 30, 70), Y(70))], (48, 48, 66), S(5), nolin=True)
         for k in range(4): dr.line([(LX(10 + k * 30, 210), Y(210)), (LX(20 + k * 32, 70), Y(70))], (48, 48, 66), S(5), nolin=True)
-        dr.rrect(tx0, ty0, tx1, ty1 + S(10), S(80), ind, True)
+        torso(ind, 10)
         dr.poly([(LX(-60, 470), Y(470)), (LX(-30, 470), Y(470)), (LX(40, 280), Y(280)), (LX(10, 280), Y(280))], wt)
         dr.poly([(LX(60, 470), Y(470)), (LX(30, 470), Y(470)), (LX(-4, 370), Y(370)), (LX(14, 340), Y(340))], wt)
         dr.poly([(LX(-30, 470), Y(470)), (LX(30, 470), Y(470)), (LX(25, 330), Y(330)), (LX(-25, 330), Y(330))], ind_d, nolin=True)
@@ -475,7 +502,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         armc = ind
     elif traje == "pieles":   # Edad de Hielo: abrigo de piel con manchas, cuello y bordes de piel blanca, cinturón de cuerda turquesa con colmillo
         fur = (176, 128, 84); fur_d = (140, 98, 62); wfur = (244, 240, 232)
-        dr.rrect(tx0 - S(8), ty0, tx1 + S(8), ty1 + S(40), S(80), fur, True)
+        torso(fur, 40)
         for (dx, dy, r) in ((-60, 400, 22), (50, 330, 18), (-30, 280, 16), (70, 420, 14), (-80, 300, 12)):
             dr.ell(LX(dx, dy), Y(dy), S(r), S(r * 0.75), fur_d, nolin=True)
         for k in range(9):   # borde inferior de piel blanca (flecos)
@@ -490,7 +517,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         armc = fur
     elif traje == "corredor":   # piloto de carreras: overol rojo, franja central turquesa, cuello blanco, parche "N"
         red = (206, 40, 46)
-        dr.rrect(tx0, ty0, tx1, ty1 + S(10), S(84), red, True)
+        torso(red, 10)
         dr.rrect(LX(-26, 455), Y(455), LX(26, 205), Y(205), S(6), TURQ)
         dr.rrect(LX(-70, 478), Y(478), LX(70, 448), Y(448), S(12), (250, 250, 250))
         dr.rrect(LX(40, 420), Y(420), LX(100, 370), Y(370), S(8), (250, 250, 250))
@@ -499,71 +526,79 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         dr.rrect(LX(-116, 250), Y(250), LX(116, 220), Y(220), S(8), (30, 30, 40))
         armc = red
     else:
-        dr.rrect(tx0, ty0, tx1, ty1, S(90), (250, 246, 236), True)
+        torso((250, 246, 236))
         for k in range(5):
             yy = 440 - k * 48
             dr.rrect(LX(-104, yy), Y(yy), LX(104, yy - 20), Y(yy - 20), S(4), (40, 60, 120))
         dr.rrect(LX(-114, 285), Y(285), LX(114, 240), Y(240), S(10), TURQ)
         dr.poly([(LX(70, 270), Y(270)), (LX(120, 270), Y(270)), (LX(105, 200), Y(200)), (LX(80, 210), Y(210))], TURQ_D)
         armc = (250, 246, 236)
-    # brazos (hombro → codo → mano)
+    # brazos (hombro redondo → codo → mano de 4 dedos)
     hands = []
     for sx, a, eb in ((-1, arms[0], elbows[0]), (1, arms[1], elbows[1])):
-        shx, shy = LX(sx * 92, 430), Y(430)
+        shx, shy = LX(sx * 96 * AN, 428), Y(428)
         a1 = math.radians(a); a2 = math.radians(a + eb)
-        ex, ey = shx + sx * math.sin(a1) * S(95), shy + math.cos(a1) * S(95)
-        hx, hy = ex + sx * math.sin(a2) * S(90), ey + math.cos(a2) * S(90)
-        dr.line([(shx, shy), (ex, ey), (hx, hy)], armc, S(44))
+        ex, ey = shx + sx * math.sin(a1) * S(100), shy + math.cos(a1) * S(100) * sq
+        hx, hy = ex + sx * math.sin(a2) * S(92), ey + math.cos(a2) * S(92) * sq
+        limb((shx, shy), (ex, ey), S(54), S(44), armc); limb((ex, ey), (hx, hy), S(44), S(38), armc)
         ux, uy = math.sin(a2) * sx, math.cos(a2)   # dirección del antebrazo
-        cx_, cy_ = hx - ux * S(10), hy - uy * S(10)
+        nx, ny = -uy, ux
         cuff = TURQ_D if traje == "sudadera" else tuple(int(c * 0.82) for c in armc)
-        dr.ell(cx_, cy_, S(25), S(25), cuff)
-        px_, py_ = hx + ux * S(14), hy + uy * S(14)
-        dr.ell(px_, py_, S(27), S(29), SKIN)   # guante: palma
-        tx_, ty_ = px_ - uy * S(22) * sx + ux * S(-4), py_ + ux * S(22) * sx + uy * S(-4)
-        dr.ell(tx_, ty_, S(12), S(15), SKIN)   # pulgar
+        dr.ell(hx - ux * S(4), hy - uy * S(4), S(23), S(23), cuff)
+        px_, py_ = hx + ux * S(22), hy + uy * S(22)
+        dr.ell(px_, py_, S(25), S(25), SKIN)   # palma
+        for k, off in enumerate((-15, 0, 15)):   # tres dedos gorditos
+            f0 = (px_ + nx * S(off), py_ + ny * S(off))
+            ln = S(30 if k == 1 else 26)
+            limb(f0, (f0[0] + ux * ln + nx * S(off) * 0.25, f0[1] + uy * ln + ny * S(off) * 0.25), S(15), S(13), SKIN)
+        th = sx   # pulgar hacia adentro
+        limb((px_ - nx * S(18) * th, py_ - ny * S(18) * th), (px_ - nx * S(34) * th - ux * S(4), py_ - ny * S(34) * th - uy * S(4)), S(15), S(13), SKIN)
         hands.append((hx, hy))
-    # cabeza
-    hx, hy, R = LX(0, 640), Y(640), S(190)
+    # cabeza (v3: un poco más chica → proporción de ~2,6 cabezas)
+    HS = C["HS"]; SH = lambda v: v * s * HS
+    hx, hy, R = LX(0, 470 + 168 * HS), Y(470 + 168 * HS), SH(190)
     face = (196, 222, 150) if sick else SKIN
-    if traje == "astronauta": dr.ell(hx, hy - S(10), R * 1.32 * st, R * 1.32 * sq, (176, 218, 240))   # vidrio del casco (atrás)
+    if traje == "astronauta": dr.ell(hx, hy - SH(10), R * 1.32 * st, R * 1.32 * sq, (176, 218, 240))   # vidrio del casco (atrás)
     FD = tuple(int(c * 0.86) for c in face)
-    dr.rrect(hx - S(42), hy + S(120), hx + S(42), hy + S(215), S(20), FD)   # cuello
+    dr.rrect(hx - SH(42), hy + SH(120), hx + SH(42), hy + SH(215), SH(20), FD)   # cuello
+    dr.ell(hx, hy - SH(40) * sq, R * 1.08 * st, R * 0.95 * sq, (44, 26, 20))   # pelo de atrás (más oscuro): da volumen
     for sx in (-1, 1):
-        dr.ell(hx + sx * R, hy + S(25), S(36), S(48), face)
-        dr.ell(hx + sx * R * 1.02, hy + S(28), S(18), S(26), FD, nolin=True)   # oreja (interior)
+        dr.ell(hx + sx * R, hy + SH(25), SH(36), SH(48), face)
+        dr.ell(hx + sx * R * 1.02, hy + SH(28), SH(18), SH(26), FD, nolin=True)   # oreja (interior)
     dr.ell(hx, hy, R * st, R * sq, face, shade=True)
+    dr.ell(hx, hy + R * 0.2 * sq, R * 1.04 * st, R * 0.82 * sq, face)   # cachetes llenos / mandíbula suave
     HL = (104, 66, 46)
     for k in range(9):   # mechones de pelo (casco con volumen)
         a = math.pi * 0.97 + k * math.pi * 1.06 / 8
-        px, py = hx + math.cos(a) * R * 0.88, hy + math.sin(a) * R * 0.9 * sq - S(14)
-        dr.ell(px, py, S(68), S(60), HAIR)
-    dr.ell(hx, hy - S(150) * sq, S(150), S(70), HAIR)
-    for dx in (-90, 0, 90):   # flequillo: tres rizos sobre la frente
-        dr.ell(hx + S(dx), hy - S(128) * sq, S(62), S(42), HAIR)
-    dr.poly([(hx - S(110), hy - S(190)), (hx - S(40), hy - S(212)), (hx - S(60), hy - S(196)), (hx - S(120), hy - S(176))], HL, nolin=True)   # brillo del pelo
-    dr.ell(hx + S(40), hy - S(203), S(34), S(9), HL, nolin=True)
+        px, py = hx + math.cos(a) * R * 0.84, hy + math.sin(a) * R * 0.88 * sq - SH(16)
+        dr.ell(px, py, SH(60), SH(54), HAIR)
+    dr.ell(hx, hy - SH(148) * sq, SH(140), SH(64), HAIR)
+    for dx in (-84, 0, 84):   # flequillo: tres rizos sobre la frente
+        dr.ell(hx + SH(dx), hy - SH(126) * sq, SH(56), SH(38), HAIR)
+    dr.poly([(hx - SH(110), hy - SH(190)), (hx - SH(40), hy - SH(212)), (hx - SH(60), hy - SH(196)), (hx - SH(120), hy - SH(176))], HL, nolin=True)   # brillo del pelo
+    dr.ell(hx + SH(40), hy - SH(203), SH(34), SH(9), HL, nolin=True)
     if blink is None: blink = (t % 3.3) < 0.12
-    for k, ex in enumerate((-70, 70)):
-        cx, cy = hx + S(ex), hy + S(10)
+    hx0 = hx; hx = hx + look[0] * SH(16)   # la cara gira un poco hacia donde mira (sensación de 3/4)
+    for k, ex in enumerate((-64, 64)):
+        cx, cy = hx + SH(ex), hy + SH(24)
         if expr == "happy_eyes" or (blink and expr != "shock"):
-            dr.chord(cx, cy + S(10), S(36), S(26), 180, 360, (24, 18, 26)) if expr == "happy_eyes" else dr.rrect(cx - S(34), cy - S(4), cx + S(34), cy + S(6), S(4), (24, 18, 26))
-            if expr == "happy_eyes": dr.chord(cx, cy + S(16), S(30), S(20), 180, 360, face)
+            dr.chord(cx, cy + SH(10), SH(36), SH(26), 180, 360, (24, 18, 26)) if expr == "happy_eyes" else dr.rrect(cx - SH(34), cy - SH(4), cx + SH(34), cy + SH(6), SH(4), (24, 18, 26))
+            if expr == "happy_eyes": dr.chord(cx, cy + SH(16), SH(30), SH(20), 180, 360, face)
             continue
         big = 1.18 if expr == "shock" else 1.0
         if hasattr(dr, "cam") and dr.cam.s(R) < 85:   # muy lejos: ojos de punto
-            dr.ell(cx + look[0] * S(8), cy + look[1] * S(8), S(26) * big, S(32) * big, (24, 18, 26))
-            dr.ell(cx - S(8), cy - S(10), S(10), S(10), (255, 255, 255), nolin=True)
+            dr.ell(cx + look[0] * SH(8), cy + look[1] * SH(8), SH(26) * big, SH(32) * big, (24, 18, 26))
+            dr.ell(cx - SH(8), cy - SH(10), SH(10), SH(10), (255, 255, 255), nolin=True)
             continue
-        dr.ell(cx, cy, S(40) * big, S(50) * big, (255, 255, 255))
-        ir = S(24) if expr == "shock" else S(31)
-        px, py = cx + look[0] * S(13), cy + look[1] * S(14) + S(4)
+        dr.ell(cx, cy, SH(40) * big, SH(50) * big, (255, 255, 255))
+        ir = SH(24) if expr == "shock" else SH(31)
+        px, py = cx + look[0] * SH(13), cy + look[1] * SH(14) + SH(4)
         lod = dr.cam.s(R) >= 200 if hasattr(dr, "cam") else True   # nivel de detalle: ojos completos solo si la cara se ve grande
         if not lod:   # versión simple (legible de lejos): blanco + pupila grande + brillo
             dr.ell(px, py, ir * 0.85, ir * 0.97, (110, 66, 36))
             dr.ell(px, py, ir * 0.5, ir * 0.58, (24, 18, 26), nolin=True)
             dr.ell(px - ir * 0.32, py - ir * 0.38, ir * 0.3, ir * 0.3, (255, 255, 255), nolin=True)
-            if expr == "smug": dr.chord(cx, cy, S(42), S(52), 180, 360, face)
+            if expr == "smug": dr.chord(cx, cy, SH(42), SH(52), 180, 360, face)
         else:
             dr.ell(px, py, ir, ir * 1.12, (150, 94, 50))                    # iris café
             dr.ell(px, py + ir * 0.35, ir * 0.8, ir * 0.55, (196, 132, 70), nolin=True)   # luz baja del iris
@@ -572,152 +607,153 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
             dr.ell(px + ir * 0.35, py + ir * 0.38, ir * 0.14, ir * 0.14, (255, 255, 255), nolin=True)
             # párpado superior grueso (línea de pestañas) con colita hacia afuera
             out = -1 if ex < 0 else 1
-            lid = S({"smug": 22}.get(expr, 0))
-            rx_, ry_ = S(40) * big, S(50) * big
+            lid = SH({"smug": 22}.get(expr, 0))
+            rx_, ry_ = SH(40) * big, SH(50) * big
             inner = [(cx + rx_ * math.cos(math.radians(u)), cy + ry_ * math.sin(math.radians(u)) + lid * 0.5) for u in range(210, 331, 15)]
-            outer = [(cx + (rx_ + S(6)) * math.cos(math.radians(u)), cy + (ry_ + S(8)) * math.sin(math.radians(u)) + lid * 0.5) for u in range(330, 209, -15)]
-            if out > 0: inner.append((cx + rx_ + S(20), cy - S(30) * big))
-            else: inner.insert(0, (cx - rx_ - S(20), cy - S(30) * big))
+            outer = [(cx + (rx_ + SH(6)) * math.cos(math.radians(u)), cy + (ry_ + SH(8)) * math.sin(math.radians(u)) + lid * 0.5) for u in range(330, 209, -15)]
+            if out > 0: inner.append((cx + rx_ + SH(20), cy - SH(30) * big))
+            else: inner.insert(0, (cx - rx_ - SH(20), cy - SH(30) * big))
             dr.poly(inner + outer, (30, 20, 24))
             if lid > 0:
-                ly_ = cy - S(14) + lid
-                top = [(cx + (rx_ + S(12)) * math.cos(math.radians(u)), min(ly_, cy + (ry_ + S(12)) * math.sin(math.radians(u)))) for u in range(180, 361, 12)]
+                ly_ = cy - SH(14) + lid
+                top = [(cx + (rx_ + SH(12)) * math.cos(math.radians(u)), min(ly_, cy + (ry_ + SH(12)) * math.sin(math.radians(u)))) for u in range(180, 361, 12)]
                 dr.poly(top, face, nolin=True)
-                dr.line([(cx - S(48), cy - S(14) + lid), (cx + S(48), cy - S(14) + lid)], (30, 20, 24), S(9))
+                dr.line([(cx - SH(48), cy - SH(14) + lid), (cx + SH(48), cy - SH(14) + lid)], (30, 20, 24), SH(9))
         # cejas con forma (gruesas en el centro)
-        by = cy - S(70) * big + (S(12) if expr == "angry" else 0)
+        by = cy - SH(70) * big + (SH(12) if expr == "angry" else 0)
         tilt = {"angry": 22, "nervous": -18, "worried": -20, "shock": -6, "smug": 10}.get(expr, -6) * (1 if ex < 0 else -1)
-        lift = S(14) if expr == "shock" else 0
-        x0, x1 = cx - S(40), cx + S(40)
-        y0, y1 = by + S(tilt) * 0.5 - lift, by - S(tilt) * 0.5 - lift
-        dr.poly([(x0, y0 + S(6)), ((x0 + x1) / 2, (y0 + y1) / 2 - S(14)), (x1, y1 + S(6)), ((x0 + x1) / 2, (y0 + y1) / 2 + S(8))], HAIR)
-    for ex in (-104, 104): dr.ell(hx + S(ex), hy + S(78), S(30), S(17), (246, 150, 140) if not sick else (170, 200, 130), nolin=True)
-    if not hasattr(dr, "cam") or dr.cam.s(R) >= 85: dr.ell(hx + S(4), hy + S(60), S(20), S(15), FD)   # nariz
-    dr.ell(hx - S(3), hy + S(55), S(7), S(5), (255, 230, 205), nolin=True)
+        lift = SH(14) if expr == "shock" else 0
+        x0, x1 = cx - SH(40), cx + SH(40)
+        y0, y1 = by + SH(tilt) * 0.5 - lift, by - SH(tilt) * 0.5 - lift
+        dr.poly([(x0, y0 + SH(6)), ((x0 + x1) / 2, (y0 + y1) / 2 - SH(14)), (x1, y1 + SH(6)), ((x0 + x1) / 2, (y0 + y1) / 2 + SH(8))], HAIR)
+    for ex in (-96, 96): dr.ell(hx + SH(ex), hy + SH(84), SH(28), SH(16), (246, 150, 140) if not sick else (170, 200, 130), nolin=True)
+    if not hasattr(dr, "cam") or dr.cam.s(R) >= 85: dr.ell(hx + SH(4), hy + SH(60), SH(20), SH(15), FD)   # nariz
+    dr.ell(hx - SH(3), hy + SH(55), SH(7), SH(5), (255, 230, 205), nolin=True)
     # boca
     mo = clamp(mouth)
     if mo > 0.06 or expr == "shock":
         mo = max(mo, 0.6 if expr == "shock" else 0)
-        mw, mh = S(50 - 12 * (expr == "shock")), S(14 + 36 * mo)
-        dr.ell(hx, hy + S(110), mw, mh, (100, 24, 36))
-        if mh > S(18): dr.chord(hx, hy + S(110) - mh + S(6), mw * 0.82, S(14), 0, 180, (252, 250, 244))   # dientes de arriba
-        dr.ell(hx, hy + S(110) + mh * 0.55, mw * 0.55, mh * 0.35 + S(3), (234, 104, 118), nolin=True)
+        mw, mh = SH(50 - 12 * (expr == "shock")), SH(14 + 36 * mo)
+        dr.ell(hx, hy + SH(110), mw, mh, (100, 24, 36))
+        if mh > SH(18): dr.chord(hx, hy + SH(110) - mh + SH(6), mw * 0.82, SH(14), 0, 180, (252, 250, 244))   # dientes de arriba
+        dr.ell(hx, hy + SH(110) + mh * 0.55, mw * 0.55, mh * 0.35 + SH(3), (234, 104, 118), nolin=True)
     elif expr in ("nervous", "worried"):
-        pts = [(hx + S(-50 + k * 20), hy + S(110 + (8 if k % 2 else -4))) for k in range(6)]
-        dr.line(pts, (120, 30, 40), S(9))
+        pts = [(hx + SH(-50 + k * 20), hy + SH(110 + (8 if k % 2 else -4))) for k in range(6)]
+        dr.line(pts, (120, 30, 40), SH(9))
     elif expr == "smug":
-        dr.line([(hx - S(40), hy + S(112)), (hx + S(10), hy + S(115)), (hx + S(48), hy + S(98))], (120, 30, 40), S(10))
+        dr.line([(hx - SH(40), hy + SH(112)), (hx + SH(10), hy + SH(115)), (hx + SH(48), hy + SH(98))], (120, 30, 40), SH(10))
     elif expr == "angry":   # dientes apretados
-        dr.rrect(hx - S(52), hy + S(92), hx + S(52), hy + S(132), S(14), (252, 250, 244))
-        dr.line([(hx - S(46), hy + S(112)), (hx + S(46), hy + S(112))], (100, 24, 36), S(5))
-        for dx in (-18, 18): dr.line([(hx + S(dx), hy + S(96)), (hx + S(dx), hy + S(128))], (100, 24, 36), S(4))
+        dr.rrect(hx - SH(52), hy + SH(92), hx + SH(52), hy + SH(132), SH(14), (252, 250, 244))
+        dr.line([(hx - SH(46), hy + SH(112)), (hx + SH(46), hy + SH(112))], (100, 24, 36), SH(5))
+        for dx in (-18, 18): dr.line([(hx + SH(dx), hy + SH(96)), (hx + SH(dx), hy + SH(128))], (100, 24, 36), SH(4))
     else:
-        dr.chord(hx, hy + S(82), S(58), S(50), 0, 180, (100, 24, 36))
-        dr.chord(hx, hy + S(82), S(46), S(14), 0, 180, (252, 250, 244))   # dientes
-        dr.ell(hx, hy + S(118), S(26), S(10), (234, 104, 118), nolin=True)   # lengua
-        for sx in (-1, 1): dr.line([(hx + sx * S(56), hy + S(80)), (hx + sx * S(66), hy + S(72))], (100, 24, 36), S(6))
+        dr.chord(hx, hy + SH(86), SH(50), SH(46), 0, 180, (100, 24, 36))
+        dr.chord(hx, hy + SH(86), SH(40), SH(13), 0, 180, (252, 250, 244))   # dientes
+        dr.ell(hx, hy + SH(118), SH(26), SH(10), (234, 104, 118), nolin=True)   # lengua
+        for sx in (-1, 1): dr.line([(hx + sx * SH(48), hy + SH(84)), (hx + sx * SH(58), hy + SH(76))], (100, 24, 36), SH(6))
+    hx = hx0
     if sweat:
         k = (t * 1.2) % 1
-        dr.ell(hx + S(170), hy - S(40) + S(60) * k, S(14), S(20), (140, 210, 255))
+        dr.ell(hx + SH(170), hy - SH(40) + SH(60) * k, SH(14), SH(20), (140, 210, 255))
     # sombrero pirata
     if traje == "pirata":
-        dr.poly([(hx - S(270), hy - S(105)), (hx, hy - S(330)), (hx + S(270), hy - S(105)), (hx, hy - S(165))], (30, 26, 30))
-        dr.ell(hx, hy - S(232), S(28), S(28), TURQ)
-        dr.ell(hx, hy - S(232), S(12), S(12), (255, 255, 255))
+        dr.poly([(hx - SH(270), hy - SH(105)), (hx, hy - SH(330)), (hx + SH(270), hy - SH(105)), (hx, hy - SH(165))], (30, 26, 30))
+        dr.ell(hx, hy - SH(232), SH(28), SH(28), TURQ)
+        dr.ell(hx, hy - SH(232), SH(12), SH(12), (255, 255, 255))
     if traje == "heladero":   # gorro de papel blanco con franja turquesa
-        dr.poly([(hx - S(175), hy - S(140)), (hx + S(175), hy - S(140)), (hx + S(135), hy - S(275)), (hx - S(135), hy - S(275))], (252, 252, 248))
-        dr.rrect(hx - S(166), hy - S(195), hx + S(166), hy - S(165), S(4), TURQ)
+        dr.poly([(hx - SH(175), hy - SH(140)), (hx + SH(175), hy - SH(140)), (hx + SH(135), hy - SH(275)), (hx - SH(135), hy - SH(275))], (252, 252, 248))
+        dr.rrect(hx - SH(166), hy - SH(195), hx + SH(166), hy - SH(165), SH(4), TURQ)
     if traje == "ingeniero":   # casco de obra amarillo con franja turquesa
-        dr.chord(hx, hy - S(95), S(185), S(165), 180, 360, (250, 200, 40))
-        dr.rrect(hx - S(235), hy - S(105), hx + S(235), hy - S(80), S(10), (232, 176, 30))
-        dr.rrect(hx - S(24), hy - S(258), hx + S(24), hy - S(100), S(10), TURQ)
+        dr.chord(hx, hy - SH(95), SH(185), SH(165), 180, 360, (250, 200, 40))
+        dr.rrect(hx - SH(235), hy - SH(105), hx + SH(235), hy - SH(80), SH(10), (232, 176, 30))
+        dr.rrect(hx - SH(24), hy - SH(258), hx + SH(24), hy - SH(100), SH(10), TURQ)
     if traje == "vikingo":   # casco con cuernos (el mito) y franja turquesa
         for sx in (-1, 1):
-            dr.poly([(hx + sx * S(140), hy - S(150)), (hx + sx * S(250), hy - S(250)), (hx + sx * S(270), hy - S(380)), (hx + sx * S(220), hy - S(260)), (hx + sx * S(120), hy - S(205))], (246, 236, 210), shade=sx > 0)
-        dr.chord(hx, hy - S(95), S(182), S(170), 180, 360, (150, 156, 170))
-        dr.rrect(hx - S(190), hy - S(110), hx + S(190), hy - S(82), S(8), TURQ)
-        dr.rrect(hx - S(14), hy - S(262), hx + S(14), hy - S(100), S(6), (120, 126, 140))
+            dr.poly([(hx + sx * SH(140), hy - SH(150)), (hx + sx * SH(250), hy - SH(250)), (hx + sx * SH(270), hy - SH(380)), (hx + sx * SH(220), hy - SH(260)), (hx + sx * SH(120), hy - SH(205))], (246, 236, 210), shade=sx > 0)
+        dr.chord(hx, hy - SH(95), SH(182), SH(170), 180, 360, (150, 156, 170))
+        dr.rrect(hx - SH(190), hy - SH(110), hx + SH(190), hy - SH(82), SH(8), TURQ)
+        dr.rrect(hx - SH(14), hy - SH(262), hx + SH(14), hy - SH(100), SH(6), (120, 126, 140))
     if traje == "vikingo_coach":   # cinta deportiva turquesa
-        dr.rrect(hx - S(186), hy - S(150), hx + S(186), hy - S(110), S(14), TURQ)
-        dr.poly([(hx + S(170), hy - S(140)), (hx + S(250), hy - S(170)), (hx + S(240), hy - S(100))], TURQ_D)
+        dr.rrect(hx - SH(186), hy - SH(150), hx + SH(186), hy - SH(110), SH(14), TURQ)
+        dr.poly([(hx + SH(170), hy - SH(140)), (hx + SH(250), hy - SH(170)), (hx + SH(240), hy - SH(100))], TURQ_D)
     if traje == "piloto":   # gorro de cuero de aviador con orejeras, gafas en la frente con correa turquesa
         cap = (176, 116, 64)
-        for sx in (-1, 1): dr.rrect(hx + sx * S(200) - S(26), hy - S(110), hx + sx * S(200) + S(26), hy + S(40), S(22), cap)
-        dr.chord(hx, hy - S(82), S(200), S(180), 180, 360, cap)
-        dr.rrect(hx - S(206), hy - S(132), hx + S(206), hy - S(100), S(10), TURQ)
+        for sx in (-1, 1): dr.rrect(hx + sx * SH(200) - SH(26), hy - SH(110), hx + sx * SH(200) + SH(26), hy + SH(40), SH(22), cap)
+        dr.chord(hx, hy - SH(82), SH(200), SH(180), 180, 360, cap)
+        dr.rrect(hx - SH(206), hy - SH(132), hx + SH(206), hy - SH(100), SH(10), TURQ)
         for sx in (-1, 1):
-            dr.ell(hx + sx * S(70), hy - S(150), S(60), S(46), (70, 66, 72))
-            dr.ell(hx + sx * S(70), hy - S(150), S(44), S(32), (170, 220, 240))
-            dr.ell(hx + sx * S(56), hy - S(160), S(12), S(9), (255, 255, 255), nolin=True)
+            dr.ell(hx + sx * SH(70), hy - SH(150), SH(60), SH(46), (70, 66, 72))
+            dr.ell(hx + sx * SH(70), hy - SH(150), SH(44), SH(32), (170, 220, 240))
+            dr.ell(hx + sx * SH(56), hy - SH(160), SH(12), SH(9), (255, 255, 255), nolin=True)
     if traje == "marinero":   # gorra blanca de capitán, visera negra, banda turquesa y ancla dorada
-        dr.ell(hx, hy - S(205), S(225), S(80), (252, 252, 250), shade=True)
-        dr.rrect(hx - S(175), hy - S(205), hx + S(175), hy - S(120), S(20), (252, 252, 250))
-        dr.rrect(hx - S(178), hy - S(160), hx + S(178), hy - S(120), S(8), TURQ)
-        dr.chord(hx, hy - S(118), S(190), S(55), 0, 180, (24, 24, 34))
-        ax, ay = hx, hy - S(190)
-        dr.line([(ax, ay - S(30)), (ax, ay + S(26))], (246, 200, 60), S(9))
-        dr.line([(ax - S(26), ay + S(8)), (ax, ay + S(30)), (ax + S(26), ay + S(8))], (246, 200, 60), S(8))
-        dr.line([(ax - S(18), ay - S(14)), (ax + S(18), ay - S(14))], (246, 200, 60), S(7))
+        dr.ell(hx, hy - SH(205), SH(225), SH(80), (252, 252, 250), shade=True)
+        dr.rrect(hx - SH(175), hy - SH(205), hx + SH(175), hy - SH(120), SH(20), (252, 252, 250))
+        dr.rrect(hx - SH(178), hy - SH(160), hx + SH(178), hy - SH(120), SH(8), TURQ)
+        dr.chord(hx, hy - SH(118), SH(190), SH(55), 0, 180, (24, 24, 34))
+        ax, ay = hx, hy - SH(190)
+        dr.line([(ax, ay - SH(30)), (ax, ay + SH(26))], (246, 200, 60), SH(9))
+        dr.line([(ax - SH(26), ay + SH(8)), (ax, ay + SH(30)), (ax + SH(26), ay + SH(8))], (246, 200, 60), SH(8))
+        dr.line([(ax - SH(18), ay - SH(14)), (ax + SH(18), ay - SH(14))], (246, 200, 60), SH(7))
     if traje == "explorador":   # salacot (casco de safari) beige con banda turquesa
-        dr.ell(hx, hy - S(128), S(250), S(52), (226, 204, 150), shade=True)
-        dr.chord(hx, hy - S(128), S(178), S(170), 180, 360, (236, 216, 164))
-        dr.rrect(hx - S(180), hy - S(178), hx + S(180), hy - S(140), S(8), TURQ)
-        dr.ell(hx, hy - S(298), S(20), S(12), (200, 176, 120))
+        dr.ell(hx, hy - SH(128), SH(250), SH(52), (226, 204, 150), shade=True)
+        dr.chord(hx, hy - SH(128), SH(178), SH(170), 180, 360, (236, 216, 164))
+        dr.rrect(hx - SH(180), hy - SH(178), hx + SH(180), hy - SH(140), SH(8), TURQ)
+        dr.ell(hx, hy - SH(298), SH(20), SH(12), (200, 176, 120))
     if traje == "obrero":   # casco blanco abombado de ala completa (como los de la represa Hoover) con banda turquesa
-        dr.ell(hx, hy - S(105), S(250), S(46), (236, 236, 228), shade=True)
-        dr.chord(hx, hy - S(105), S(182), S(175), 180, 360, (246, 246, 240))
-        dr.rrect(hx - S(180), hy - S(150), hx + S(180), hy - S(112), S(8), TURQ)
-        dr.line([(hx, hy - S(276)), (hx, hy - S(155))], (220, 220, 212), S(14))
+        dr.ell(hx, hy - SH(105), SH(250), SH(46), (236, 236, 228), shade=True)
+        dr.chord(hx, hy - SH(105), SH(182), SH(175), 180, 360, (246, 246, 240))
+        dr.rrect(hx - SH(180), hy - SH(150), hx + SH(180), hy - SH(112), SH(8), TURQ)
+        dr.line([(hx, hy - SH(276)), (hx, hy - SH(155))], (220, 220, 212), SH(14))
     if traje == "maquinista":   # gorra de maquinista de rayas azul/blanco con visera y botón turquesa
-        dr.chord(hx, hy - S(110), S(196), S(150), 180, 360, (236, 238, 244))
+        dr.chord(hx, hy - SH(110), SH(196), SH(150), 180, 360, (236, 238, 244))
         for k in range(-3, 4):
             xx = k * 52
-            dr.line([(hx + S(xx), hy - S(114)), (hx + S(xx), hy - S(110) - S(150) * math.sqrt(max(0.0, 1 - (xx / 196) ** 2)) + S(10))], (70, 100, 160), S(14), nolin=True)
-        dr.rrect(hx - S(200), hy - S(132), hx + S(200), hy - S(96), S(10), (60, 86, 140))
-        dr.chord(hx, hy - S(98), S(210), S(54), 0, 180, (40, 52, 84))
-        dr.ell(hx, hy - S(262), S(24), S(18), TURQ)
+            dr.line([(hx + SH(xx), hy - SH(114)), (hx + SH(xx), hy - SH(110) - SH(150) * math.sqrt(max(0.0, 1 - (xx / 196) ** 2)) + SH(10))], (70, 100, 160), SH(14), nolin=True)
+        dr.rrect(hx - SH(200), hy - SH(132), hx + SH(200), hy - SH(96), SH(10), (60, 86, 140))
+        dr.chord(hx, hy - SH(98), SH(210), SH(54), 0, 180, (40, 52, 84))
+        dr.ell(hx, hy - SH(262), SH(24), SH(18), TURQ)
     if traje == "vaquero":   # sombrero vaquero marrón con banda turquesa
-        dr.poly([(hx - S(300), hy - S(150)), (hx - S(250), hy - S(105)), (hx, hy - S(95)), (hx + S(250), hy - S(105)), (hx + S(300), hy - S(150)), (hx + S(200), hy - S(135)), (hx - S(200), hy - S(135))], (150, 96, 50), shade=True)
-        dr.poly([(hx - S(160), hy - S(130)), (hx - S(140), hy - S(300)), (hx - S(50), hy - S(330)), (hx, hy - S(295)), (hx + S(50), hy - S(330)), (hx + S(140), hy - S(300)), (hx + S(160), hy - S(130))], (172, 112, 60))
-        dr.rrect(hx - S(160), hy - S(185), hx + S(160), hy - S(145), S(8), TURQ)
+        dr.poly([(hx - SH(300), hy - SH(150)), (hx - SH(250), hy - SH(105)), (hx, hy - SH(95)), (hx + SH(250), hy - SH(105)), (hx + SH(300), hy - SH(150)), (hx + SH(200), hy - SH(135)), (hx - SH(200), hy - SH(135))], (150, 96, 50), shade=True)
+        dr.poly([(hx - SH(160), hy - SH(130)), (hx - SH(140), hy - SH(300)), (hx - SH(50), hy - SH(330)), (hx, hy - SH(295)), (hx + SH(50), hy - SH(330)), (hx + SH(140), hy - SH(300)), (hx + SH(160), hy - SH(130))], (172, 112, 60))
+        dr.rrect(hx - SH(160), hy - SH(185), hx + SH(160), hy - SH(145), SH(8), TURQ)
     if traje == "azteca":   # cinta de tela roja con placa de turquesa y penacho de plumas verdes (quetzal)
         for k, ang in enumerate((-40, -22, -8, 8, 22, 40)):
-            a = math.radians(ang - 90); L = S(250 if abs(ang) < 15 else 210)
-            bx, by = hx + math.cos(a) * S(60), hy - S(150)
+            a = math.radians(ang - 90); L = SH(250 if abs(ang) < 15 else 210)
+            bx, by = hx + math.cos(a) * SH(60), hy - SH(150)
             col = (40, 160, 90) if k % 2 == 0 else (60, 190, 120)
-            dr.poly([(bx - S(22), by), (bx + math.cos(a) * L - S(10), by + math.sin(a) * L), (bx + math.cos(a) * L * 1.05, by + math.sin(a) * L * 1.05), (bx + S(22), by)], col)
-            dr.ell(bx + math.cos(a) * L * 0.9, by + math.sin(a) * L * 0.9, S(16), S(16), TURQ, nolin=True)
-        dr.rrect(hx - S(192), hy - S(158), hx + S(192), hy - S(116), S(12), (196, 52, 44))
-        dr.rrect(hx - S(40), hy - S(176), hx + S(40), hy - S(100), S(12), TURQ)
-        dr.ell(hx, hy - S(138), S(16), S(16), (180, 250, 255), nolin=True)
+            dr.poly([(bx - SH(22), by), (bx + math.cos(a) * L - SH(10), by + math.sin(a) * L), (bx + math.cos(a) * L * 1.05, by + math.sin(a) * L * 1.05), (bx + SH(22), by)], col)
+            dr.ell(bx + math.cos(a) * L * 0.9, by + math.sin(a) * L * 0.9, SH(16), SH(16), TURQ, nolin=True)
+        dr.rrect(hx - SH(192), hy - SH(158), hx + SH(192), hy - SH(116), SH(12), (196, 52, 44))
+        dr.rrect(hx - SH(40), hy - SH(176), hx + SH(40), hy - SH(100), SH(12), TURQ)
+        dr.ell(hx, hy - SH(138), SH(16), SH(16), (180, 250, 255), nolin=True)
     if traje == "samurai":   # moño chonmage + hachimaki (cinta) turquesa con nudo y puntas
-        dr.rrect(hx - S(34), hy - S(250), hx + S(34), hy - S(170), S(20), HAIR)
-        dr.rrect(hx - S(60), hy - S(262), hx + S(60), hy - S(228), S(16), HAIR)
-        dr.rrect(hx - S(196), hy - S(132), hx + S(196), hy - S(92), S(14), TURQ)
-        dr.ell(hx - S(150), hy - S(112), S(26), S(24), TURQ_D)
-        fl = math.sin(t * 6) * S(14)
-        dr.poly([(hx - S(160), hy - S(118)), (hx - S(290), hy - S(80) + fl), (hx - S(280), hy - S(50) + fl), (hx - S(150), hy - S(100))], TURQ)
-        dr.poly([(hx - S(160), hy - S(108)), (hx - S(260), hy - S(20) - fl), (hx - S(236), hy - S(4) - fl), (hx - S(146), hy - S(96))], TURQ)
+        dr.rrect(hx - SH(34), hy - SH(250), hx + SH(34), hy - SH(170), SH(20), HAIR)
+        dr.rrect(hx - SH(60), hy - SH(262), hx + SH(60), hy - SH(228), SH(16), HAIR)
+        dr.rrect(hx - SH(196), hy - SH(132), hx + SH(196), hy - SH(92), SH(14), TURQ)
+        dr.ell(hx - SH(150), hy - SH(112), SH(26), SH(24), TURQ_D)
+        fl = math.sin(t * 6) * SH(14)
+        dr.poly([(hx - SH(160), hy - SH(118)), (hx - SH(290), hy - SH(80) + fl), (hx - SH(280), hy - SH(50) + fl), (hx - SH(150), hy - SH(100))], TURQ)
+        dr.poly([(hx - SH(160), hy - SH(108)), (hx - SH(260), hy - SH(20) - fl), (hx - SH(236), hy - SH(4) - fl), (hx - SH(146), hy - SH(96))], TURQ)
     if traje == "pieles":   # gorro de piel con orejeras, borde de piel blanca y cuenta turquesa
         fur = (176, 128, 84)
-        for sx in (-1, 1): dr.rrect(hx + sx * S(196) - S(30), hy - S(100), hx + sx * S(196) + S(30), hy + S(50), S(26), fur)
-        dr.chord(hx, hy - S(90), S(196), S(185), 180, 360, fur)
-        dr.ell(hx - S(60), hy - S(200), S(26), S(18), (140, 98, 62), nolin=True)
+        for sx in (-1, 1): dr.rrect(hx + sx * SH(196) - SH(30), hy - SH(100), hx + sx * SH(196) + SH(30), hy + SH(50), SH(26), fur)
+        dr.chord(hx, hy - SH(90), SH(196), SH(185), 180, 360, fur)
+        dr.ell(hx - SH(60), hy - SH(200), SH(26), SH(18), (140, 98, 62), nolin=True)
         for k in range(9):
             xx = -200 + k * 50
-            dr.ell(hx + S(xx), hy - S(105), S(34), S(30), (244, 240, 232))
-        dr.ell(hx, hy - S(282), S(44), S(40), (244, 240, 232))
-        dr.ell(hx + S(80), hy - S(150), S(18), S(18), TURQ)
+            dr.ell(hx + SH(xx), hy - SH(105), SH(34), SH(30), (244, 240, 232))
+        dr.ell(hx, hy - SH(282), SH(44), SH(40), (244, 240, 232))
+        dr.ell(hx + SH(80), hy - SH(150), SH(18), SH(18), TURQ)
     if traje == "corredor":   # casco abierto rojo con franja turquesa y visera oscura levantada, orejeras
         hel = (214, 44, 50)
-        for sx in (-1, 1): dr.rrect(hx + sx * S(198) - S(30), hy - S(120), hx + sx * S(198) + S(30), hy + S(70), S(26), hel)
-        dr.chord(hx, hy - S(70), S(214), S(205), 180, 360, hel)
-        dr.rrect(hx - S(30), hy - S(272), hx + S(30), hy - S(80), S(10), TURQ)
-        dr.rrect(hx - S(200), hy - S(150), hx + S(200), hy - S(96), S(22), (40, 46, 70))
-        dr.line([(hx - S(150), hy - S(136)), (hx - S(60), hy - S(136))], (150, 170, 220), S(8), nolin=True)
+        for sx in (-1, 1): dr.rrect(hx + sx * SH(198) - SH(30), hy - SH(120), hx + sx * SH(198) + SH(30), hy + SH(70), SH(26), hel)
+        dr.chord(hx, hy - SH(70), SH(214), SH(205), 180, 360, hel)
+        dr.rrect(hx - SH(30), hy - SH(272), hx + SH(30), hy - SH(80), SH(10), TURQ)
+        dr.rrect(hx - SH(200), hy - SH(150), hx + SH(200), hy - SH(96), SH(22), (40, 46, 70))
+        dr.line([(hx - SH(150), hy - SH(136)), (hx - SH(60), hy - SH(136))], (150, 170, 220), SH(8), nolin=True)
     if traje == "astronauta":   # aro del casco + brillo del vidrio
-        X, Y0 = dr.cam.p(hx, hy - S(10)); rx, ry = dr.cam.s(R * 1.32 * st), dr.cam.s(R * 1.32 * sq)
-        ww = max(3, int(dr.cam.s(S(22))))
+        X, Y0 = dr.cam.p(hx, hy - SH(10)); rx, ry = dr.cam.s(R * 1.32 * st), dr.cam.s(R * 1.32 * sq)
+        ww = max(3, int(dr.cam.s(SH(22))))
         dr.d.ellipse([X - rx, Y0 - ry, X + rx, Y0 + ry], outline=(236, 238, 246), width=ww)
         dr.d.arc([X - rx * 0.82, Y0 - ry * 0.82, X + rx * 0.82, Y0 + ry * 0.82], 200, 250, fill=(255, 255, 255), width=max(2, ww // 2))
         dr.dn.arc([X - rx * 0.82, Y0 - ry * 0.82, X + rx * 0.82, Y0 + ry * 0.82], 200, 250, fill=255, width=max(2, ww // 2) + 4)
