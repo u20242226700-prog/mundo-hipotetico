@@ -8,7 +8,7 @@ el enlace en historial.md. Si Metricool vuelve a funcionar (prueba al iniciar ca
 ## YouTube (borradores ya creados en vidIQ — solo falta `vidiq_social_post_publish` con postId + revision)
 | Video | Carpeta | Hora planeada | vidIQ postId | revision |
 |---|---|---|---|---|
-| Ruleta Era de Hielo 2/3 (30-nov 18:00) | episodios/2026-11-30-1800-ruleta-lago | 2026-12-02 12:00 (publishAt ya puesto en el borrador) | b5289416-b5ce-4e7a-8078-311793a27026 | 6bc456fc |
+| Ruleta Era de Hielo 2/3 (30-nov 18:00) | episodios/2026-11-30-1800-ruleta-lago | OJO (2-dic): el borrador NO tiene hora (`scheduledFor: null`); publicarlo desde la tarea automática fue bloqueado por permisos → necesita que Daniel lo apruebe o lo suba a mano | b5289416-b5ce-4e7a-8078-311793a27026 | 6bc456fc |
 
 ## TikTok
 - 2026-12-01: Metricool volvió a funcionar (el karaoke salió en TikTok y YouTube a las 08:00). Antes de usarlo para los atrasados, preguntarle a Daniel: si el límite es de publicaciones por mes, subir 6 atrasados podría dejar sin cupo los videos diarios.
