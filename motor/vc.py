@@ -34,21 +34,48 @@ class Cam:
     def s(self, v): return v * self.z
 
 class D:
-    """Lienzo plano + máscara de sombra, con cámara."""
+    """Lienzo plano + máscaras, con cámara.
+    Además del color guarda un BÚFER DE ORDEN (qué forma está encima de cuál) y una máscara de ACTORES
+    (personajes). Con eso el pase `tinta` calcula solo: luz de borde, sombra propia en dos tonos,
+    sombras proyectadas de los actores y sombras de contacto en el suelo (motor de luz v2, 2026-12-02)."""
     def __init__(self, cam, bg=(0, 0, 0)):
         self.cam = cam
         self.img = Image.new("RGB", (W, H), bg); self.d = ImageDraw.Draw(self.img)
         self.sh = Image.new("L", (W, H), 0); self.ds = ImageDraw.Draw(self.sh)
         self.nolin = Image.new("L", (W, H), 0); self.dn = ImageDraw.Draw(self.nolin)
+        self.idb = Image.new("I", (W, H), 0); self.di = ImageDraw.Draw(self.idb)
+        self.act = Image.new("L", (W, H), 0); self.da = ImageDraw.Draw(self.act)
+        self.cs = Image.new("L", (W, H), 0); self.dc = ImageDraw.Draw(self.cs)
+        self.fino = Image.new("L", (W, H), 0); self.dfi = ImageDraw.Draw(self.fino)   # zonas de personajes chiquitos: tinta más fina
+        self.n = 0; self.capa = 0; self.first_act = None
+    def actor(self):
+        """`with dr.actor():` → lo que se dibuje dentro cuenta como personaje (luz y sombras propias)."""
+        dr = self
+        class _A:
+            def __enter__(s): s.prev = dr.capa; dr.capa = 1
+            def __exit__(s, *a): dr.capa = s.prev
+        return _A()
+    def _id(self, fn, nolin=False):
+        if not nolin: fn(self.dn, 0)   # una forma normal encima de una zona "sin línea" vuelve a llevar contorno
+        self.n += 1
+        if self.capa and self.first_act is None: self.first_act = self.n
+        fn(self.di, self.n)
+        fn(self.da, 255 if self.capa else 0)
+    def sombra(self, x, y, rx, ry, a=200):
+        """Sombra de contacto suave (se difumina en `tinta`)."""
+        X, Y = self.cam.p(x, y); rx, ry = self.cam.s(rx), self.cam.s(ry)
+        self.dc.ellipse([X - rx, Y - ry, X + rx, Y + ry], fill=a)
     def P(self, pts): return [self.cam.p(x, y) for x, y in pts]
     def poly(self, pts, col, shade=False, nolin=False):
         q = self.P(pts); self.d.polygon(q, fill=col)
+        self._id(lambda d, v: d.polygon(q, fill=v), nolin)
         if shade: self.ds.polygon(q, fill=255)
         if nolin: self.dn.polygon(q, fill=255)
     def ell(self, cx, cy, rx, ry, col, shade=None, nolin=False):
         x, y = self.cam.p(cx, cy); rx, ry = self.cam.s(rx), self.cam.s(ry)
         b = [x - rx, y - ry, x + rx, y + ry]
         self.d.ellipse(b, fill=col)
+        self._id(lambda d, v: d.ellipse(b, fill=v), nolin)
         if shade:   # sombra en media luna (luz desde arriba-izquierda)
             self.ds.ellipse(b, fill=255)
             self.ds.ellipse([b[0] - rx * 0.3, b[1] - ry * 0.25, b[2] - rx * 0.3, b[3] - ry * 0.25], fill=0)
@@ -58,20 +85,28 @@ class D:
         bb = [min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])]
         rr = max(0, min(int(self.cam.s(r)), int((bb[2] - bb[0]) / 2), int((bb[3] - bb[1]) / 2)))
         self.d.rounded_rectangle(bb, radius=rr, fill=col)
+        self._id(lambda d, v: d.rounded_rectangle(bb, radius=rr, fill=v), nolin)
         if shade: self.ds.rounded_rectangle([bb[0] + (bb[2] - bb[0]) * 0.62, bb[1], bb[2], bb[3]], radius=rr, fill=255)
         if nolin: self.dn.rounded_rectangle(bb, radius=rr, fill=255)
     def line(self, pts, col, w, nolin=False):
         q = self.P(pts); ww = max(1, int(self.cam.s(w)))
-        self.d.line(q, fill=col, width=ww, joint="curve")
-        for x, y in (q[0], q[-1]):
-            self.d.ellipse([x - ww / 2, y - ww / 2, x + ww / 2, y + ww / 2], fill=col)
+        def _f(d, v):
+            d.line(q, fill=v, width=ww, joint="curve")
+            for x, y in (q[0], q[-1]):
+                d.ellipse([x - ww / 2, y - ww / 2, x + ww / 2, y + ww / 2], fill=v)
+        _f(self.d, col)
+        self._id(_f, nolin)
         if nolin: self.dn.line(q, fill=255, width=ww)
     def chord(self, cx, cy, rx, ry, a0, a1, col):
         x, y = self.cam.p(cx, cy); rx, ry = self.cam.s(rx), self.cam.s(ry)
-        self.d.chord([x - rx, y - ry, x + rx, y + ry], a0, a1, fill=col)
+        bb = [x - rx, y - ry, x + rx, y + ry]
+        self.d.chord(bb, a0, a1, fill=col)
+        self._id(lambda d, v: d.chord(bb, a0, a1, fill=v))
     def pie(self, cx, cy, r, a0, a1, col):
         x, y = self.cam.p(cx, cy); r = self.cam.s(r)
-        self.d.pieslice([x - r, y - r, x + r, y + r], a0, a1, fill=col)
+        bb = [x - r, y - r, x + r, y + r]
+        self.d.pieslice(bb, a0, a1, fill=col)
+        self._id(lambda d, v: d.pieslice(bb, a0, a1, fill=v))
     def text(self, x, y, s, size, col, anchor="mm", stroke=0, f=F_BLACK, nolin=True):
         X, Y = self.cam.p(x, y); fz = font(self.cam.s(size), f)
         self.d.text((X, Y), s, font=fz, fill=col, anchor=anchor, stroke_width=int(self.cam.s(stroke)), stroke_fill=INK)
@@ -81,30 +116,150 @@ class D:
 
 _YY, _XX = np.mgrid[0:H, 0:W]
 _DOTS = (((_XX % 12) - 6) ** 2 + ((_YY % 12) - 6) ** 2) < 13
+_DOTS2 = (((_XX % 8) - 4) ** 2 + ((_YY % 8) - 4) ** 2) < 5
 _VIG = (1 - 0.38 * (((_XX - W / 2) / W) ** 2 + ((_YY - H / 2) / H) ** 2) * 2).astype(np.float32)[..., None]
 _GR = [np.random.default_rng(k).normal(0, 1, (H // 2, W // 2)).astype(np.float32) for k in range(4)]
+# papel: textura fija muy suave (fibras) para que los colores planos no se vean "de computador"
+_PAP = cv2.GaussianBlur(np.random.default_rng(7).normal(0, 1, (H, W)).astype(np.float32), (0, 0), 2.2)
+_PAP = (_PAP / (np.abs(_PAP).max() + 1e-6))[..., None]
+# luz ambiental: arriba un poco más cálida y clara, abajo un poco más fría y oscura (da profundidad a todo)
+_u = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
+_AMB = (np.array([1.05, 1.03, 0.99], np.float32) * (1 - _u) + np.array([0.90, 0.92, 0.98], np.float32) * _u)
+
+# Luz global (se puede cambiar por escena: vc.LUZ["dir"] = (0.7, -0.7) → luz desde arriba-derecha)
+LUZ = dict(on=True, dir=(-0.55, -0.83), rim=(255, 236, 200), rim_a=0.30, rim_px=7, form_px=20, form_k=0.86,
+           form_tint=(0.92, 0.88, 0.98), cast_px=26, cast_k=0.78, contacto=0.55, bloom=0.22, dof=2.6)
+
+def personaje(fn=None, *, suelo=True):
+    """Decorador para funciones de personajes `fn(dr, x, y, s, t, ...)`: los dibuja como ACTOR (luz de borde,
+    sombra propia, sombra proyectada) y, si `suelo`, les pone sombra de contacto en (x, y) = pies.
+    Uso: `@personaje` o `@personaje(suelo=False)` (para los que vuelan o nadan)."""
+    import functools
+    def deco(fn):
+        @functools.wraps(fn)
+        def w(dr, x, y, s, *a, sombra=suelo, **k):
+            if not hasattr(dr, "capa"): return fn(dr, x, y, s, *a, **k)
+            if sombra: dr.sombra(x, y - s * 6, s * 320, s * 40)
+            prev = dr.capa; dr.capa = 1
+            try: return fn(dr, x, y, s, *a, **k)
+            finally: dr.capa = prev
+        return w
+    return deco(fn) if fn is not None else deco
+
+def cielo_degradado(dr, y0, y1, top, bot, bandas=9, x0=-2000, x1=3000):
+    """Cielo en bandas posterizadas (degradado de ilustración vectorial), sin contornos entre bandas."""
+    h = (y1 - y0) / bandas
+    for k in range(bandas):
+        u = k / max(1, bandas - 1)
+        c = tuple(int(top[i] + (bot[i] - top[i]) * u) for i in range(3))
+        dr.rrect(x0, y0 + k * h, x1, y0 + (k + 1) * h + 2, 0, c, nolin=True)
+
+def colinas_capas(dr, hor, cols, t=0.0, seed=1, amp=90, x0=-2000, x1=3000):
+    """Colinas en capas con perspectiva atmosférica: `cols` de lejos (claro, azulado) a cerca (oscuro, saturado).
+    Cada capa queda un poco más abajo. Los cerros lejanos no llevan contorno (como en ilustración de fondo)."""
+    n = len(cols)
+    for k, c in enumerate(cols):
+        base = hor + k * 70; a = amp * (1 + k * 0.4)
+        pts = [(x0, base + 900)]
+        for i in range(41):
+            x = x0 + (x1 - x0) * i / 40
+            y = base - a * (0.55 + 0.45 * math.sin(x * 0.004 * (1 + k * 0.3) + seed * 1.7 + k)) * (0.7 + 0.3 * math.sin(x * 0.011 + k * 2.1))
+            pts.append((x, y))
+        pts.append((x1, base + 900))
+        dr.poly(pts, c, nolin=k < n - 1)
+
+def _shift(a, dy, dx, fill=0):
+    """b[y, x] = a[y + dy, x + dx] (lo de fuera = fill)."""
+    dy, dx = int(round(dy)), int(round(dx))
+    b = np.full_like(a, fill)
+    ys0, ys1 = max(0, dy), H + min(0, dy); xs0, xs1 = max(0, dx), W + min(0, dx)
+    b[ys0 - dy:ys1 - dy, xs0 - dx:xs1 - dx] = a[ys0:ys1, xs0:xs1]
+    return b
 
 def tinta(dr, ink_w=6, sat=1.3):
-    """Pase de cómic: contornos + trama + saturación. Devuelve float32 (H, W, 3)."""
+    """Pase de cómic + luz: contornos con grosor variable, luz de borde, sombra propia en 2 tonos,
+    sombras proyectadas de los personajes, sombras de contacto, trama y saturación. Devuelve float32 (H, W, 3)."""
     a = np.asarray(dr.img).astype(np.int32)
     key = (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
     e = np.zeros((H, W), np.uint8)
     e[:, 1:] |= (key[:, 1:] != key[:, :-1]); e[1:, :] |= (key[1:, :] != key[:-1, :])
     nl = np.asarray(dr.nolin) > 0
     e[nl] = 0
-    e = cv2.dilate(e, np.ones((ink_w, ink_w), np.uint8)) > 0
     f = a.astype(np.float32)
     if sat != 1.0:
         hsv = cv2.cvtColor(a.astype(np.uint8), cv2.COLOR_RGB2HSV).astype(np.float32)
         hsv[..., 1] = np.clip(hsv[..., 1] * sat, 0, 255)
         f = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2RGB).astype(np.float32)
     sh = np.asarray(dr.sh) > 0
+    if LUZ["on"] and hasattr(dr, "act"): sh &= ~(np.asarray(dr.act) > 0)   # en personajes manda la luz nueva
     f[sh] *= 0.84
     f[sh & _DOTS] *= 0.62
-    f[e] = INK
+    act = None
+    if LUZ["on"] and hasattr(dr, "idb"):
+        ids = np.asarray(dr.idb, dtype=np.int32)
+        act = np.asarray(dr.act) > 0
+        z = max(0.5, min(2.5, dr.cam.z))
+        lx, ly = LUZ["dir"]
+        area = np.bincount(ids.ravel(), minlength=dr.n + 1)
+        A = area[ids]
+        big = A > 900
+        # 1) luz de borde (rim): mi vecino hacia la luz es una forma de ATRÁS → estoy en el borde iluminado
+        r = LUZ["rim_px"] * z
+        tw = _shift(ids, ly * r, lx * r)
+        rim = act & big & (tw < ids) & ~nl
+        # el borde iluminado conserva el color de la forma (más claro y un poco cálido), no se vuelve gris
+        f[rim] = f[rim] * (1 + LUZ["rim_a"]) + np.array(LUZ["rim"], np.float32) * LUZ["rim_a"] * 0.25
+        # 2) sombra propia en dos tonos (cel): mi vecino lejos de la luz es una forma de atrás
+        d = LUZ["form_px"] * z
+        aw = _shift(ids, -ly * d, -lx * d)
+        aw2 = _shift(ids, -ly * d * 0.5, -lx * d * 0.5)
+        form = act & (A > 2500) & ((aw < ids) | (aw2 < ids)) & ~nl & ~rim
+        f[form] *= np.array(LUZ["form_tint"], np.float32) * LUZ["form_k"]
+        f[form & _DOTS2] *= 0.97
+        # 3) sombra proyectada: una forma de actor grande, más adelante y hacia la luz, me tapa
+        c = LUZ["cast_px"] * z
+        tl = _shift(ids, ly * c, lx * c); tla = _shift(act.astype(np.uint8), ly * c, lx * c) > 0
+        cast = tla & (tl > ids) & (area[tl] > 0.25 * A) & (area[tl] > 4000) & ~nl
+        cast = cv2.GaussianBlur(cast.astype(np.float32), (0, 0), 2.0 * z) > 0.5
+        f[cast] *= LUZ["cast_k"]
+        f[cast & _DOTS] *= 0.85
+    # 4) sombras de contacto (suaves, bajo los pies)
+    cs = np.asarray(dr.cs)
+    if cs.any():
+        k = cv2.GaussianBlur(cs.astype(np.float32) / 255.0, (0, 0), 10 * dr.cam.z)
+        f *= (1 - LUZ["contacto"] * k)[..., None]
+    # 5) tinta con grosor variable: más gruesa del lado de la sombra en los personajes
+    ed = cv2.dilate(e, np.ones((ink_w, ink_w), np.uint8)) > 0
+    if hasattr(dr, "fino"):
+        fi = np.asarray(dr.fino) > 0
+        if fi.any():
+            ed = np.where(fi, cv2.dilate(e, np.ones((3, 3), np.uint8)) > 0, ed)
+    if act is not None:
+        lx, ly = LUZ["dir"]; o = max(1.0, ink_w * 0.45)
+        heavy = _shift(ed.astype(np.uint8), ly * o, lx * o) > 0
+        hv = heavy & (act | _shift(act.astype(np.uint8), ly * o, lx * o).astype(bool))
+        if hasattr(dr, "fino"): hv &= ~(np.asarray(dr.fino) > 0)
+        ed = ed | hv
+    f[ed] = INK
+    # 6) profundidad de campo: en primeros planos el fondo (lo dibujado antes del primer personaje) se desenfoca
+    if act is not None and LUZ["dof"] and dr.first_act and dr.cam.z >= 1.25:
+        sig = LUZ["dof"] * min(2.0, dr.cam.z - 0.9)
+        near = cv2.dilate(act.astype(np.uint8), np.ones((ink_w * 2 + 3, ink_w * 2 + 3), np.uint8)) > 0
+        bg = (ids < dr.first_act) & ~near
+        if bg.any():
+            bl = cv2.GaussianBlur(f, (0, 0), sig)
+            f[bg] = bl[bg]
     return f
 
 def acabado(f, T, grain=3.0):
+    if LUZ["on"] and LUZ["bloom"] > 0:   # brillo suave en las luces fuertes
+        sm = cv2.resize(f, (W // 4, H // 4), interpolation=cv2.INTER_AREA)
+        lum = sm.mean(axis=2, keepdims=True)
+        br = sm * np.clip((lum - 170) / 85, 0, 1)
+        br = cv2.GaussianBlur(br, (0, 0), 6)
+        f = f + cv2.resize(br, (W, H), interpolation=cv2.INTER_LINEAR) * LUZ["bloom"]
+        f = f * (1 + _PAP * 0.035)
+        f = f * _AMB
     f = f * _VIG
     g = _GR[int(T * 24) % 4]
     g = np.repeat(np.repeat(g, 2, 0), 2, 1)
@@ -128,7 +283,19 @@ def add_cono(f, x, y_top, y_bot, w_top, w_bot, col, a=0.35):
     f[y0:y1] += (k * a)[..., None] * np.array(col, np.float32)
 
 # ------------------------------------------------------------ NICO
-def nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0.0, expr="happy", look=(0, 0),
+def nico(dr, x, y, s, t, traje="sudadera", **kw):
+    """Nico (diseño v2, 2026-12-02): ojos con iris y párpado, cejas con forma, nariz, boca con dientes, manos de
+    guante con pulgar, zapatillas con suela, pelo con mechones y brillo. Se dibuja como ACTOR (luz y sombras)."""
+    if hasattr(dr, "sombra"): dr.sombra(x, y - s * 6, s * 150, s * 26)
+    if hasattr(dr, "fino") and dr.cam.s(s * 190) < 130:   # Nico chiquito → contorno más fino para que se lea la cara
+        X0, Y0 = dr.cam.p(x - s * 330, y - s * 1150); X1, Y1 = dr.cam.p(x + s * 330, y + s * 40)
+        dr.dfi.rectangle([X0, Y0, X1, Y1], fill=255)
+    if not hasattr(dr, "capa"): return _nico(dr, x, y, s, t, traje, **kw)
+    prev = dr.capa; dr.capa = 1
+    try: return _nico(dr, x, y, s, t, traje, **kw)
+    finally: dr.capa = prev
+
+def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0.0, expr="happy", look=(0, 0),
          blink=None, squash=1.0, lean=0.0, sick=False, sweat=False):
     """(x, y) = pies. Altura ≈ 870*s. arms = ángulo de cada brazo en grados (0 = abajo, 90 = horizontal afuera,
     180 = arriba); elbows = flexión."""
@@ -143,7 +310,8 @@ def nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0
     # piernas
     for sx in (-1, 1):
         dr.rrect(LX(sx * 35 - 18, 230), Y(230), LX(sx * 35 + 18, 10), Y(10), S(14), pants)
-        dr.ell(LX(sx * 42, 8), Y(8), S(36) * st, S(18), shoe)
+        dr.ell(LX(sx * 46, 22), Y(22), S(44) * st, S(26), shoe)
+        dr.rrect(LX(sx * 46 - 46, 10), Y(10), LX(sx * 46 + 46, -4), Y(-4), S(8), (246, 244, 238))
     if traje.startswith("vikingo"):   # vendas de cuero cruzadas en las piernas
         for sx in (-1, 1):
             for k in range(3): dr.line([(LX(sx * 35 - 18, 60 + k * 50), Y(60 + k * 50)), (LX(sx * 35 + 18, 85 + k * 50), Y(85 + k * 50))], (150, 110, 70), S(7))
@@ -152,9 +320,14 @@ def nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0
     # torso
     tx0, tx1, ty0, ty1 = LX(-110, 470), LX(110, 200), Y(470), Y(200)
     if traje == "sudadera":
+        dr.ell(LX(0, 478), Y(478), S(150) * st, S(56), TURQ_D)   # capucha detrás del cuello
         dr.rrect(tx0, ty0, tx1, ty1, S(90), TURQ, True)
-        dr.rrect(LX(-60, 330), Y(330), LX(60, 262), Y(262), S(30), TURQ_D)
-        for sx in (-22, 22): dr.line([(LX(sx, 450), Y(450)), (LX(sx, 392), Y(392))], (250, 250, 250), S(8))
+        dr.rrect(LX(-104, 232), Y(232), LX(104, 200), Y(200), S(14), TURQ_D)   # resorte de abajo
+        dr.poly([(LX(-70, 340), Y(340)), (LX(70, 340), Y(340)), (LX(86, 262), Y(262)), (LX(-86, 262), Y(262))], TURQ_D)   # bolsillo canguro
+        dr.line([(LX(-60, 338), Y(338)), (LX(60, 338), Y(338))], (24, 120, 140), S(5), nolin=True)
+        for sx in (-22, 22):
+            dr.line([(LX(sx, 452), Y(452)), (LX(sx * 1.1, 384), Y(384))], (250, 250, 250), S(8))
+            dr.rrect(LX(sx * 1.1 - 6, 388), Y(388), LX(sx * 1.1 + 6, 364), Y(364), S(3), (190, 196, 206))
         armc = TURQ
     elif traje == "heladero":   # chaqueta blanca de heladero, delantal y moño turquesa
         dr.rrect(tx0, ty0, tx1, ty1, S(90), (250, 250, 246), True)
@@ -341,18 +514,35 @@ def nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0
         ex, ey = shx + sx * math.sin(a1) * S(95), shy + math.cos(a1) * S(95)
         hx, hy = ex + sx * math.sin(a2) * S(90), ey + math.cos(a2) * S(90)
         dr.line([(shx, shy), (ex, ey), (hx, hy)], armc, S(44))
-        dr.ell(hx, hy, S(30), S(30), SKIN)
+        ux, uy = math.sin(a2) * sx, math.cos(a2)   # dirección del antebrazo
+        cx_, cy_ = hx - ux * S(10), hy - uy * S(10)
+        cuff = TURQ_D if traje == "sudadera" else tuple(int(c * 0.82) for c in armc)
+        dr.ell(cx_, cy_, S(25), S(25), cuff)
+        px_, py_ = hx + ux * S(14), hy + uy * S(14)
+        dr.ell(px_, py_, S(27), S(29), SKIN)   # guante: palma
+        tx_, ty_ = px_ - uy * S(22) * sx + ux * S(-4), py_ + ux * S(22) * sx + uy * S(-4)
+        dr.ell(tx_, ty_, S(12), S(15), SKIN)   # pulgar
         hands.append((hx, hy))
     # cabeza
     hx, hy, R = LX(0, 640), Y(640), S(190)
     face = (196, 222, 150) if sick else SKIN
     if traje == "astronauta": dr.ell(hx, hy - S(10), R * 1.32 * st, R * 1.32 * sq, (176, 218, 240))   # vidrio del casco (atrás)
-    for sx in (-1, 1): dr.ell(hx + sx * R, hy + S(25), S(33), S(45), face)
+    FD = tuple(int(c * 0.86) for c in face)
+    dr.rrect(hx - S(42), hy + S(120), hx + S(42), hy + S(215), S(20), FD)   # cuello
+    for sx in (-1, 1):
+        dr.ell(hx + sx * R, hy + S(25), S(36), S(48), face)
+        dr.ell(hx + sx * R * 1.02, hy + S(28), S(18), S(26), FD, nolin=True)   # oreja (interior)
     dr.ell(hx, hy, R * st, R * sq, face, shade=True)
-    for k in range(7):
-        a = math.pi + k * math.pi / 6
-        px, py = hx + math.cos(a) * R * 0.86, hy + math.sin(a) * R * 0.86 * sq - S(10)
-        dr.ell(px, py, S(70), S(60), HAIR)
+    HL = (104, 66, 46)
+    for k in range(9):   # mechones de pelo (casco con volumen)
+        a = math.pi * 0.97 + k * math.pi * 1.06 / 8
+        px, py = hx + math.cos(a) * R * 0.88, hy + math.sin(a) * R * 0.9 * sq - S(14)
+        dr.ell(px, py, S(68), S(60), HAIR)
+    dr.ell(hx, hy - S(150) * sq, S(150), S(70), HAIR)
+    for dx in (-90, 0, 90):   # flequillo: tres rizos sobre la frente
+        dr.ell(hx + S(dx), hy - S(128) * sq, S(62), S(42), HAIR)
+    dr.poly([(hx - S(110), hy - S(190)), (hx - S(40), hy - S(212)), (hx - S(60), hy - S(196)), (hx - S(120), hy - S(176))], HL, nolin=True)   # brillo del pelo
+    dr.ell(hx + S(40), hy - S(203), S(34), S(9), HL, nolin=True)
     if blink is None: blink = (t % 3.3) < 0.12
     for k, ex in enumerate((-70, 70)):
         cx, cy = hx + S(ex), hy + S(10)
@@ -361,29 +551,71 @@ def nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0
             if expr == "happy_eyes": dr.chord(cx, cy + S(16), S(30), S(20), 180, 360, face)
             continue
         big = 1.18 if expr == "shock" else 1.0
-        dr.ell(cx, cy, S(42) * big, S(50) * big, (255, 255, 255))
-        pr = S(16) if expr == "shock" else S(21)
-        px, py = cx + look[0] * S(14), cy + look[1] * S(14)
-        dr.ell(px, py, pr, pr * 1.25, (24, 18, 26))
-        dr.ell(px - S(6), py - S(9), S(7), S(7), (255, 255, 255))
-        # cejas
-        by = cy - S(72) * big
-        tilt = {"angry": 18, "nervous": -16, "worried": -16, "shock": -4, "smug": 8}.get(expr, -4) * (1 if ex < 0 else -1)
-        dr.line([(cx - S(34), by + S(tilt) * 0.5), (cx + S(34), by - S(tilt) * 0.5)], HAIR, S(13))
-    for ex in (-100, 100): dr.ell(hx + S(ex), hy + S(85), S(25), S(15), (240, 140, 140) if not sick else (170, 200, 130))
+        if hasattr(dr, "cam") and dr.cam.s(R) < 85:   # muy lejos: ojos de punto
+            dr.ell(cx + look[0] * S(8), cy + look[1] * S(8), S(26) * big, S(32) * big, (24, 18, 26))
+            dr.ell(cx - S(8), cy - S(10), S(10), S(10), (255, 255, 255), nolin=True)
+            continue
+        dr.ell(cx, cy, S(40) * big, S(50) * big, (255, 255, 255))
+        ir = S(24) if expr == "shock" else S(31)
+        px, py = cx + look[0] * S(13), cy + look[1] * S(14) + S(4)
+        lod = dr.cam.s(R) >= 200 if hasattr(dr, "cam") else True   # nivel de detalle: ojos completos solo si la cara se ve grande
+        if not lod:   # versión simple (legible de lejos): blanco + pupila grande + brillo
+            dr.ell(px, py, ir * 0.85, ir * 0.97, (110, 66, 36))
+            dr.ell(px, py, ir * 0.5, ir * 0.58, (24, 18, 26), nolin=True)
+            dr.ell(px - ir * 0.32, py - ir * 0.38, ir * 0.3, ir * 0.3, (255, 255, 255), nolin=True)
+            if expr == "smug": dr.chord(cx, cy, S(42), S(52), 180, 360, face)
+        else:
+            dr.ell(px, py, ir, ir * 1.12, (150, 94, 50))                    # iris café
+            dr.ell(px, py + ir * 0.35, ir * 0.8, ir * 0.55, (196, 132, 70), nolin=True)   # luz baja del iris
+            dr.ell(px, py, ir * 0.5, ir * 0.56, (20, 14, 18))                # pupila
+            dr.ell(px - ir * 0.38, py - ir * 0.45, ir * 0.32, ir * 0.32, (255, 255, 255), nolin=True)
+            dr.ell(px + ir * 0.35, py + ir * 0.38, ir * 0.14, ir * 0.14, (255, 255, 255), nolin=True)
+            # párpado superior grueso (línea de pestañas) con colita hacia afuera
+            out = -1 if ex < 0 else 1
+            lid = S({"smug": 22}.get(expr, 0))
+            rx_, ry_ = S(40) * big, S(50) * big
+            inner = [(cx + rx_ * math.cos(math.radians(u)), cy + ry_ * math.sin(math.radians(u)) + lid * 0.5) for u in range(210, 331, 15)]
+            outer = [(cx + (rx_ + S(6)) * math.cos(math.radians(u)), cy + (ry_ + S(8)) * math.sin(math.radians(u)) + lid * 0.5) for u in range(330, 209, -15)]
+            if out > 0: inner.append((cx + rx_ + S(20), cy - S(30) * big))
+            else: inner.insert(0, (cx - rx_ - S(20), cy - S(30) * big))
+            dr.poly(inner + outer, (30, 20, 24))
+            if lid > 0:
+                ly_ = cy - S(14) + lid
+                top = [(cx + (rx_ + S(12)) * math.cos(math.radians(u)), min(ly_, cy + (ry_ + S(12)) * math.sin(math.radians(u)))) for u in range(180, 361, 12)]
+                dr.poly(top, face, nolin=True)
+                dr.line([(cx - S(48), cy - S(14) + lid), (cx + S(48), cy - S(14) + lid)], (30, 20, 24), S(9))
+        # cejas con forma (gruesas en el centro)
+        by = cy - S(70) * big + (S(12) if expr == "angry" else 0)
+        tilt = {"angry": 22, "nervous": -18, "worried": -20, "shock": -6, "smug": 10}.get(expr, -6) * (1 if ex < 0 else -1)
+        lift = S(14) if expr == "shock" else 0
+        x0, x1 = cx - S(40), cx + S(40)
+        y0, y1 = by + S(tilt) * 0.5 - lift, by - S(tilt) * 0.5 - lift
+        dr.poly([(x0, y0 + S(6)), ((x0 + x1) / 2, (y0 + y1) / 2 - S(14)), (x1, y1 + S(6)), ((x0 + x1) / 2, (y0 + y1) / 2 + S(8))], HAIR)
+    for ex in (-104, 104): dr.ell(hx + S(ex), hy + S(78), S(30), S(17), (246, 150, 140) if not sick else (170, 200, 130), nolin=True)
+    if not hasattr(dr, "cam") or dr.cam.s(R) >= 85: dr.ell(hx + S(4), hy + S(60), S(20), S(15), FD)   # nariz
+    dr.ell(hx - S(3), hy + S(55), S(7), S(5), (255, 230, 205), nolin=True)
     # boca
     mo = clamp(mouth)
     if mo > 0.06 or expr == "shock":
         mo = max(mo, 0.6 if expr == "shock" else 0)
-        dr.ell(hx, hy + S(108), S(48 - 10 * (expr == "shock")), S(14 + 34 * mo), (120, 30, 40))
-        dr.ell(hx, hy + S(108 + 22 * mo), S(26), S(8 + 10 * mo), (236, 110, 120))
+        mw, mh = S(50 - 12 * (expr == "shock")), S(14 + 36 * mo)
+        dr.ell(hx, hy + S(110), mw, mh, (100, 24, 36))
+        if mh > S(18): dr.chord(hx, hy + S(110) - mh + S(6), mw * 0.82, S(14), 0, 180, (252, 250, 244))   # dientes de arriba
+        dr.ell(hx, hy + S(110) + mh * 0.55, mw * 0.55, mh * 0.35 + S(3), (234, 104, 118), nolin=True)
     elif expr in ("nervous", "worried"):
         pts = [(hx + S(-50 + k * 20), hy + S(110 + (8 if k % 2 else -4))) for k in range(6)]
         dr.line(pts, (120, 30, 40), S(9))
     elif expr == "smug":
         dr.line([(hx - S(40), hy + S(112)), (hx + S(10), hy + S(115)), (hx + S(48), hy + S(98))], (120, 30, 40), S(10))
+    elif expr == "angry":   # dientes apretados
+        dr.rrect(hx - S(52), hy + S(92), hx + S(52), hy + S(132), S(14), (252, 250, 244))
+        dr.line([(hx - S(46), hy + S(112)), (hx + S(46), hy + S(112))], (100, 24, 36), S(5))
+        for dx in (-18, 18): dr.line([(hx + S(dx), hy + S(96)), (hx + S(dx), hy + S(128))], (100, 24, 36), S(4))
     else:
-        dr.chord(hx, hy + S(80), S(55), S(48), 0, 180, (120, 30, 40))
+        dr.chord(hx, hy + S(82), S(58), S(50), 0, 180, (100, 24, 36))
+        dr.chord(hx, hy + S(82), S(46), S(14), 0, 180, (252, 250, 244))   # dientes
+        dr.ell(hx, hy + S(118), S(26), S(10), (234, 104, 118), nolin=True)   # lengua
+        for sx in (-1, 1): dr.line([(hx + sx * S(56), hy + S(80)), (hx + sx * S(66), hy + S(72))], (100, 24, 36), S(6))
     if sweat:
         k = (t * 1.2) % 1
         dr.ell(hx + S(170), hy - S(40) + S(60) * k, S(14), S(20), (140, 210, 255))
@@ -492,6 +724,7 @@ def nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0
     return dict(hands=hands, head=(hx, hy), top=(hx, hy - R))
 
 # ------------------------------------------------------------ CAPITÁN BARBAGRIS
+@personaje
 def capitan(dr, x, y, s, t, mouth=0.0, expr="angry", arm_r=20, arm_l=20, blink=None, look=(0, 0)):
     S = lambda v: v * s
     bob = S(5) * math.sin(t * 2.1)
@@ -548,6 +781,7 @@ def capitan(dr, x, y, s, t, mouth=0.0, expr="angry", arm_r=20, arm_l=20, blink=N
     return dict(head=(hx, hy), shoulder=(x - S(140), y - S(560) + bob))
 
 # ------------------------------------------------------------ LORO
+@personaje(suelo=False)
 def loro(dr, x, y, s, t, mouth=0.0, flap=0.0, look=(0, 0), face=1):
     """(x, y) = patas. face = 1 mira a la derecha."""
     S = lambda v: v * s; f = face
@@ -572,6 +806,7 @@ def aleta(dr, x, y, s, col=(120, 130, 150)):
     S = lambda v: v * s
     dr.poly([(x - S(70), y), (x + S(10), y - S(140)), (x + S(60), y)], col, shade=True)
 
+@personaje(suelo=False)
 def tiburon(dr, x, y, s, t, jaw=0.6, face=1):
     S = lambda v: v * s; f = face
     dr.poly([(x - f * S(260), y), (x - f * S(330), y - S(90)), (x - f * S(300), y), (x - f * S(330), y + S(80))], (110, 120, 140))

@@ -184,12 +184,14 @@ def cocina_humana(dr, t, hor=1500):
     dr.rrect(-600, hor, 1700, 2700, 0, (200, 182, 150))
     for k in range(7): dr.rrect(-600, hor + k * 120, 1700, hor + k * 120 + 6, 0, (176, 158, 128), nolin=True)
 
+@personaje
 def tostadora(dr, x, y, s):
     S = lambda v: v * s
     dr.rrect(x - S(170), y - S(240), x + S(170), y, S(50), (200, 206, 216), shade=True)
     for dx in (-70, 70): dr.rrect(x + S(dx) - S(50), y - S(248), x + S(dx) + S(50), y - S(220), S(10), (60, 60, 70))
     dr.rrect(x + S(150), y - S(150), x + S(200), y - S(110), S(10), (40, 40, 50))
 
+@personaje
 def azucarero(dr, x, y, s):
     S = lambda v: v * s
     dr.ell(x, y - S(140), S(190), S(150), (236, 240, 250), shade=True)
@@ -218,6 +220,7 @@ def pata_silla(dr, x, hor, w=110):
     dr.rrect(x - w / 2, -900, x + w / 2, hor + 90, 18, (120, 78, 50), shade=True)
     dr.ell(x, hor + 90, w * 0.7, 22, (40, 30, 30), nolin=True)
 
+@personaje
 def miga(dr, x, y, s, col=(222, 170, 96)):
     S = lambda v: v * s
     pts = [(x + S(220) * math.cos(a) * (0.8 + 0.25 * math.sin(a * 5 + 1)), y - S(170) - S(170) * math.sin(a) * (0.75 + 0.2 * math.cos(a * 4))) for a in np.linspace(0, 2 * math.pi, 16, endpoint=False)]
@@ -225,6 +228,7 @@ def miga(dr, x, y, s, col=(222, 170, 96)):
     dr.poly([(p[0] * 0.8 + x * 0.2, p[1] * 0.8 + (y - S(170)) * 0.2) for p in pts[2:7]], (240, 210, 150), nolin=True)
     for (dx, dy, r) in ((-60, -150, 26), (50, -220, 20), (90, -120, 16), (-20, -260, 14)): dr.ell(x + S(dx), y + S(dy), S(r), S(r * 0.8), (186, 130, 70), nolin=True)
 
+@personaje(suelo=False)
 def cubo_azucar(dr, x, y, s):
     S = lambda v: v * s
     dr.poly([(x - S(100), y - S(40)), (x, y - S(90)), (x + S(100), y - S(40)), (x, y + S(10))], (252, 252, 255))
@@ -246,6 +250,7 @@ def agujero_raton(dr, x, y, s):
     dr.chord(x, y, S(170), S(230), 180, 360, (16, 12, 18))
     dr.rrect(x - S(170), y - S(4), x + S(170), y + S(4), 0, (16, 12, 18))
 
+@personaje
 def carrito(dr, x, y, s, t, face=1):
     S = lambda v: v * s
     F = lambda dx: x + face * S(dx)
@@ -271,6 +276,7 @@ def mundo_mini(dr, t, hor=1050, sillas=True, ojos=0.0):
 
 # ------------------------------------------------------------ HORMI (hormiga obrera)
 HR = (196, 62, 44); HR_D = (150, 40, 32); HR_L = (232, 110, 80)
+@personaje
 def hormi(dr, x, y, s, t, mouth=0.0, face=1, look=(0, 0), expr="smug", step=0.0, carry=None, up=0.0):
     """(x, y) = patas en el suelo. Largo ≈ 900*s, alto ≈ 600*s. Casco amarillo de obrera."""
     S = lambda v: v * s
@@ -303,8 +309,12 @@ def hormi(dr, x, y, s, t, mouth=0.0, face=1, look=(0, 0), expr="smug", step=0.0,
         if (t % 3.3) < 0.12: dr.line([(ex - S(30), ey), (ex + S(30), ey)], (40, 20, 20), S(9)); continue
         big = 1.25 if expr == "shock" else 1.0
         dr.ell(ex, ey, S(38) * big, S(44) * big, (255, 255, 255))
-        px, py = ex + (look[0] + face * 0.2) * S(12), ey + look[1] * S(12)
-        dr.ell(px, py, S(18), S(22), (30, 20, 20)); dr.ell(px - S(6), py - S(8), S(6), S(6), (255, 255, 255))
+        px, py = ex + (look[0] + face * 0.2) * S(12), ey + look[1] * S(12) + S(3)
+        dr.ell(px, py, S(24), S(27), (70, 40, 30))
+        dr.ell(px, py, S(13), S(15), (20, 14, 18))
+        dr.ell(px - S(8), py - S(10), S(8), S(8), (255, 255, 255), nolin=True)
+        dr.ell(px + S(7), py + S(9), S(3.5), S(3.5), (255, 255, 255), nolin=True)
+        dr.chord(ex, ey, S(42) * big, S(48) * big, 200, 340, (40, 16, 18))   # párpado / pestañas
         if expr in ("angry", "smug"):
             inner = (dx > 0) == (face > 0)
             dr.line([(ex - S(40), ey - S(54) + (S(14) if inner else 0) * (1 if expr == "angry" else 0.5)), (ex + S(40), ey - S(54) + (0 if inner else S(14)) * (1 if expr == "angry" else 0.5))], (60, 20, 20), S(12))
@@ -316,6 +326,7 @@ def hormi(dr, x, y, s, t, mouth=0.0, face=1, look=(0, 0), expr="smug", step=0.0,
 
 # ------------------------------------------------------------ MICHI (gato gris atigrado, gigante)
 GT = (150, 152, 164); GT_D = (108, 110, 124); GT_B = (236, 232, 226); GT_S = (84, 84, 98)
+@personaje(suelo=False)
 def gato_cabeza(dr, hx, hy, s, t, mouth=0.0, look=(0, 0), expr="curious", pupila=0.3, sniff=0.0):
     S = lambda v: v * s
     mo = clamp(mouth)
@@ -349,6 +360,7 @@ def gato_cabeza(dr, hx, hy, s, t, mouth=0.0, look=(0, 0), expr="curious", pupila
         dr.ell(ex - S(18), ey - S(20), S(10), S(10), (255, 255, 255), nolin=True)
     return (hx, hy)
 
+@personaje
 def pata_gato(dr, x, y, s, up=0.0):
     S = lambda v: v * s
     yy = y - S(500) * up

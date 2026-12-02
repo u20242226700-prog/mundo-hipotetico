@@ -134,6 +134,30 @@ diferencie… a Nico puedes irle cambiando la ropa a veces")
 - Render ≈ 0.3 s por cuadro (≈15 min un capítulo de 90 s). Voces: narrador Adrián, Nico Johan,
   capitán openai onyx con instrucciones, loro openai coral + `asetrate=31200,aresample=24000` (más agudo).
 
+### MOTOR v2: LUZ + NICO REDISEÑADO (2026-12-02, pedido de Daniel: "los dibujos están un poco simplones y feos")
+Investigado en la web (Clip Studio "Add Backlighting" y "An Intro to Shading"; Tuts+ "Elements of cute character design";
+tendencias de Shorts animados 2026): lo que da acabado profesional en 2D es luz con dirección (borde iluminado + sombra en
+dos tonos + sombra proyectada + oclusión de contacto), fondo desenfocado en primeros planos, colores de sombra que no sean
+gris, y personajes de formas redondas con ojos expresivos (iris, brillo, párpado), cejas con forma y bocas con dientes.
+Todo está en `motor/vc.py` y se aplica SOLO en `tinta()` / `acabado()` (no hay que cambiar los episodios):
+- `D` guarda un búfer de orden (qué forma está encima) y una máscara de ACTORES. En los actores, `tinta` calcula sola:
+  luz de borde (conserva el color), sombra propia en 2 tonos, sombras proyectadas de un actor sobre lo que tiene detrás,
+  tinta más gruesa del lado de la sombra, sombra de contacto suave (`dr.sombra(x, y, rx, ry)`), y en planos con zoom ≥ 1.25
+  desenfoca el fondo (lo dibujado antes del primer actor). `acabado` añade bloom suave, textura de papel y luz ambiental
+  (arriba cálida, abajo fría). Ajustes en `vc.LUZ` (p. ej. `vc.LUZ["dir"] = (0.7, -0.7)` = luz desde la derecha;
+  `vc.LUZ["on"] = False` = estilo viejo).
+- **Personajes nuevos:** decora su función con `@personaje` (o `@personaje(suelo=False)` si vuela/nada/es una cabeza gigante)
+  para que reciban luz, sombras y sombra de contacto. Los objetos importantes (miga, carrito, tostadora) también.
+  `nico()`, `capitan()`, `loro()`, `tiburon()` ya lo traen.
+- **Nico v2:** iris café con brillo doble y párpado/pestañas, cejas con forma, nariz, boca con dientes y lengua, dientes
+  apretados en `expr="angry"`, párpado caído en `smug`, flequillo de rizos con brillo, orejas, cuello, manos de guante con
+  pulgar, zapatillas con suela, sudadera con capucha, bolsillo canguro y cordones. **Nivel de detalle automático:** cara grande
+  (≥ 200 px de radio en pantalla) = ojos completos; mediana = iris simple; chiquita (< 85 px) = ojos de punto y tinta fina.
+- Fondos: `cielo_degradado(dr, y0, y1, color_arriba, color_abajo)` y `colinas_capas(dr, hor, [lejos…cerca])` (perspectiva
+  atmosférica). Úsalos en vez de cielos de un color y cerros planos. Pon el sol/foco con `add_glow` después de `tinta`.
+- Ojo: `nolin=True` ya no "borra" el contorno de lo que se dibuje encima después (antes un fondo sin línea dejaba sin
+  contorno a los personajes).
+
 ### ESTILO VISUAL ELEGIDO POR DANIEL (2026-11-12 11:37): mezcla A + B — "vector plano + cómic"
 Daniel dijo que el borrador 3D clay "está horrible" y que siempre salían los mismos dibujos. Se le mostró un
 tablero con 3 estilos (A vector plano, B cómic, C siluetas 3D) y eligió **A y B mezclados**. Referencia:
