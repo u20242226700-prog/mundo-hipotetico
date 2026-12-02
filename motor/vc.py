@@ -138,7 +138,7 @@ def nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0
     bob = S(6) * math.sin(t * 2.6)
     def Y(dy): return y - S(dy) * sq + (bob if dy > 230 else 0)
     def LX(dx, dy): return x + S(dx) * st + lean * S(dy) * 0.25
-    pants = {"sudadera": (40, 52, 92), "pirata": (60, 44, 36), "heladero": (44, 46, 60), "vikingo": (96, 70, 48), "vikingo_coach": (96, 70, 48), "astronauta": (226, 228, 236), "piloto": (70, 64, 60), "marinero": (246, 246, 250), "explorador": (150, 122, 80), "vaquero": (58, 84, 140), "maquinista": (58, 92, 150), "azteca": SKIN, "pieles": (128, 88, 58), "obrero": (92, 74, 56), "samurai": (62, 62, 84)}.get(traje, (40, 52, 92))
+    pants = {"sudadera": (40, 52, 92), "pirata": (60, 44, 36), "heladero": (44, 46, 60), "vikingo": (96, 70, 48), "vikingo_coach": (96, 70, 48), "astronauta": (226, 228, 236), "piloto": (70, 64, 60), "marinero": (246, 246, 250), "explorador": (150, 122, 80), "vaquero": (58, 84, 140), "maquinista": (58, 92, 150), "azteca": SKIN, "pieles": (128, 88, 58), "obrero": (92, 74, 56), "samurai": (62, 62, 84), "corredor": (206, 40, 46)}.get(traje, (40, 52, 92))
     shoe = {"sudadera": (30, 30, 40), "pirata": (24, 20, 20), "astronauta": (120, 126, 140), "explorador": (92, 60, 36), "vaquero": (120, 70, 36), "maquinista": (60, 40, 30), "azteca": (150, 96, 50), "pieles": (236, 230, 220), "obrero": (110, 70, 40), "samurai": (196, 160, 110)}.get(traje, (30, 30, 40))
     # piernas
     for sx in (-1, 1):
@@ -315,6 +315,16 @@ def nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0
         dr.line([(LX(10, 240), Y(240)), (LX(26, 196), Y(196))], TURQ_D, S(7))
         dr.poly([(LX(14, 200), Y(200)), (LX(40, 200), Y(200)), (LX(28, 150), Y(150))], (250, 246, 230))
         armc = fur
+    elif traje == "corredor":   # piloto de carreras: overol rojo, franja central turquesa, cuello blanco, parche "N"
+        red = (206, 40, 46)
+        dr.rrect(tx0, ty0, tx1, ty1 + S(10), S(84), red, True)
+        dr.rrect(LX(-26, 455), Y(455), LX(26, 205), Y(205), S(6), TURQ)
+        dr.rrect(LX(-70, 478), Y(478), LX(70, 448), Y(448), S(12), (250, 250, 250))
+        dr.rrect(LX(40, 420), Y(420), LX(100, 370), Y(370), S(8), (250, 250, 250))
+        dr.text(LX(70, 395), Y(395), "N", S(40), (206, 40, 46))
+        dr.rrect(LX(-100, 400), Y(400), LX(-44, 376), Y(376), S(4), (246, 200, 60))
+        dr.rrect(LX(-116, 250), Y(250), LX(116, 220), Y(220), S(8), (30, 30, 40))
+        armc = red
     else:
         dr.rrect(tx0, ty0, tx1, ty1, S(90), (250, 246, 236), True)
         for k in range(5):
@@ -466,6 +476,13 @@ def nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=0
             dr.ell(hx + S(xx), hy - S(105), S(34), S(30), (244, 240, 232))
         dr.ell(hx, hy - S(282), S(44), S(40), (244, 240, 232))
         dr.ell(hx + S(80), hy - S(150), S(18), S(18), TURQ)
+    if traje == "corredor":   # casco abierto rojo con franja turquesa y visera oscura levantada, orejeras
+        hel = (214, 44, 50)
+        for sx in (-1, 1): dr.rrect(hx + sx * S(198) - S(30), hy - S(120), hx + sx * S(198) + S(30), hy + S(70), S(26), hel)
+        dr.chord(hx, hy - S(70), S(214), S(205), 180, 360, hel)
+        dr.rrect(hx - S(30), hy - S(272), hx + S(30), hy - S(80), S(10), TURQ)
+        dr.rrect(hx - S(200), hy - S(150), hx + S(200), hy - S(96), S(22), (40, 46, 70))
+        dr.line([(hx - S(150), hy - S(136)), (hx - S(60), hy - S(136))], (150, 170, 220), S(8), nolin=True)
     if traje == "astronauta":   # aro del casco + brillo del vidrio
         X, Y0 = dr.cam.p(hx, hy - S(10)); rx, ry = dr.cam.s(R * 1.32 * st), dr.cam.s(R * 1.32 * sq)
         ww = max(3, int(dr.cam.s(S(22))))
