@@ -215,3 +215,12 @@ final para comentar está funcionando; mantenerla siempre.
 - **Tendencias:** sin datos nuevos; idea pendiente de la lista de la referencia de los pares ("neumáticos con dibujo").
 - **Datos verificados:** llantas nuevas pueden sacar hasta 30 L de agua por segundo a 80 km/h (Continental, "Aquaplaning"); las llantas de lluvia de F1 de Pirelli (Cinturato Blue) sacan unos 65 L/s cada una a toda velocidad (Pirelli, "Driving safety and aquaplaning: the help comes from car races"). La banda de rodadura sirve para expulsar el agua del área de contacto (ambas fuentes).
 - **Decisión:** 08:00 (día par, "¿Por qué…?") = **"¿Por qué las llantas tienen RAYAS?"** — Nico estrena traje PILOTO DE CARRERAS (overol rojo con franja turquesa, casco abierto rojo con franja turquesa). Rival: Tony Turbo (llantas lisas, copete, gafas, cadena de oro). Jueza: Doña Bandera (abuelita con bandera a cuadros). En seco gana Tony; llueve → aquaplaning ("tabla de surf"), Tony patina como trompo; las rayas de Nico son canales. Remate: Tony da clases de surf en la pista. ~82 s.
+
+## 2026-12-02 (tarde, 15:50) — estudio para La Ruleta de Nico · T5 «¡Encogido!» · Cap. 1/3
+- **Publicación:** Metricool sigue funcionando: karaoke, Era de Hielo 3/3 y llantas (08:00 de hoy) salieron en TikTok y YouTube con id/publicUrl (llantas: TikTok 7714692313116577030 / YouTube G-qsxN50UOs).
+- **Votos del 3/3 (1 VIDEOJUEGO / 2 ENCOGIDO):** sin leer — vidIQ 5 créditos (< 20, se recargan el 12-dic) y Metricool no trae comentarios. → la ruleta decide: **ENCOGIDO** (el videojuego exige el estilo pixel/voxel de la referencia de @bastiankra.ia; queda como próxima serie). En el guion no se inventa mayoría: "ustedes eligieron entre videojuego o encogido… y la ruleta gira".
+- **Speko:** 9,26 USD. Narrador Adrián (soniox) ×1.45; Nico OpenAI "ash" ×1.25; Hormi "coral" + asetrate agudo; Michi "onyx" + asetrate grave.
+- **Dato:** las hormigas pueden cargar entre 10 y 50 veces su propio peso (cifra de divulgación muy repetida; National Geographic / Ohio State University 2014 sobre la resistencia del cuello de la hormiga).
+- **Mejora aplicada (lección @bastiankra.ia):** etiqueta con el nombre de quien habla encima del subtítulo (NICO / HORMI / MICHI) y reloj "3:00 A. M." que avanza arriba a la derecha como contador de la regla del amanecer.
+- **Decisión:** Cap. 1 = Nico encogido en su cocina; Hormi; tirolesa por el cable de la tostadora; Michi. Dilema: **1 agujero del ratón / 2 carrito de control remoto**.
+
