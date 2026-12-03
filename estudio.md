@@ -224,3 +224,10 @@ final para comentar está funcionando; mantenerla siempre.
 - **Mejora aplicada (lección @bastiankra.ia):** etiqueta con el nombre de quien habla encima del subtítulo (NICO / HORMI / MICHI) y reloj "3:00 A. M." que avanza arriba a la derecha como contador de la regla del amanecer.
 - **Decisión:** Cap. 1 = Nico encogido en su cocina; Hormi; tirolesa por el cable de la tostadora; Michi. Dilema: **1 agujero del ratón / 2 carrito de control remoto**.
 
+## 2026-12-03 (mañana, 05:50) — estudio diario (jueves: sin outliers de vidIQ, quedan 5 créditos)
+- **Publicación:** Metricool sigue funcionando: llantas (08:00) y Encogido 1/3 (18:00) del 2-dic salieron en TikTok y YouTube con id/publicUrl. Diciembre lleva 4 posts de 20 (plan Free).
+- **Métricas / comentarios:** sin datos (Metricool no trae vistas ni comentarios; vidIQ 5 créditos < 20, se reinician el 12-dic). Votos 1 ratón / 2 carrito del Encogido 1/3 sin leer.
+- **Speko:** 9,23 USD. Narrador Adrián (soniox) ×1.45; Nico OpenAI "ash" ×1.3; Sir Bruno "onyx" ×1.3. Video de 47 s (la tarea pide 30–45 s para los impares; los últimos impares iban en ~60 s).
+- **Tendencias:** sin datos nuevos; se sigue la prioridad "negocio moderno en época antigua". La Edad Media y el traje de barbero no se habían usado.
+- **Dato verificado:** en la Edad Media los barberos también sacaban muelas y hacían sangrías (barberos-cirujanos); el poste rojo y blanco recuerda la sangre y las vendas (History.com "Why are barber poles red, white and blue?"; Mental Floss; Snopes).
+- **Decisión:** 08:00 (día impar) = **"¿Qué pasaría si abres una BARBERÍA en la Edad Media?"** — Nico estrena traje BARBERO medieval. Personajes nuevos: Sir Bruno (caballero de bigote naranja, onyx), guardias, el rey, el caballo y el ejército enemigo. Remate: el enemigo no ataca, hace fila para pedir turno.

@@ -327,8 +327,8 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         pts = [(LX(dx, dy), Y(dy)) for dx, dy in right] + [(LX(-dx, dy), Y(dy)) for dx, dy in reversed(right)]
         dr.poly(pts, col, shade=shade)
     def LX(dx, dy): return x + S(dx) * st + lean * S(dy) * 0.25
-    pants = {"sudadera": (40, 52, 92), "pirata": (60, 44, 36), "heladero": (44, 46, 60), "vikingo": (96, 70, 48), "vikingo_coach": (96, 70, 48), "astronauta": (226, 228, 236), "piloto": (70, 64, 60), "marinero": (246, 246, 250), "explorador": (150, 122, 80), "vaquero": (58, 84, 140), "maquinista": (58, 92, 150), "azteca": SKIN, "pieles": (128, 88, 58), "obrero": (92, 74, 56), "samurai": (62, 62, 84), "corredor": (206, 40, 46)}.get(traje, (40, 52, 92))
-    shoe = {"sudadera": (30, 30, 40), "pirata": (24, 20, 20), "astronauta": (120, 126, 140), "explorador": (92, 60, 36), "vaquero": (120, 70, 36), "maquinista": (60, 40, 30), "azteca": (150, 96, 50), "pieles": (236, 230, 220), "obrero": (110, 70, 40), "samurai": (196, 160, 110)}.get(traje, (30, 30, 40))
+    pants = {"sudadera": (40, 52, 92), "pirata": (60, 44, 36), "heladero": (44, 46, 60), "vikingo": (96, 70, 48), "vikingo_coach": (96, 70, 48), "astronauta": (226, 228, 236), "piloto": (70, 64, 60), "marinero": (246, 246, 250), "explorador": (150, 122, 80), "vaquero": (58, 84, 140), "maquinista": (58, 92, 150), "azteca": SKIN, "pieles": (128, 88, 58), "obrero": (92, 74, 56), "samurai": (62, 62, 84), "corredor": (206, 40, 46), "barbero": (110, 70, 44)}.get(traje, (40, 52, 92))
+    shoe = {"sudadera": (30, 30, 40), "pirata": (24, 20, 20), "astronauta": (120, 126, 140), "explorador": (92, 60, 36), "vaquero": (120, 70, 36), "maquinista": (60, 40, 30), "azteca": (150, 96, 50), "pieles": (236, 230, 220), "obrero": (110, 70, 40), "samurai": (196, 160, 110), "barbero": (90, 56, 36)}.get(traje, (30, 30, 40))
     # piernas
     for sx in (-1, 1):   # piernas que se afinan (muslo → rodilla → tobillo) y zapatillas grandes
         hip, knee, ank = (LX(sx * 52 * AN, 230), Y(230)), (LX(sx * 50 * AN, 118), Y(118)), (LX(sx * 48 * AN, 34), Y(34))
@@ -525,6 +525,19 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         dr.rrect(LX(-100, 400), Y(400), LX(-44, 376), Y(376), S(4), (246, 200, 60))
         dr.rrect(LX(-116, 250), Y(250), LX(116, 220), Y(220), S(8), (30, 30, 40))
         armc = red
+    elif traje == "barbero":   # barbero medieval: túnica verde bosque, delantal blanco con cintas turquesa, tijeras y peine en el bolsillo
+        grn = (52, 110, 70); wt = (248, 246, 238)
+        torso(grn, 20)
+        dr.rrect(LX(-60, 474), Y(474), LX(60, 446), Y(446), S(12), (40, 86, 54))   # cuello redondo
+        dr.poly([(LX(-84, 400), Y(400)), (LX(84, 400), Y(400)), (LX(100, 170), Y(170)), (LX(-100, 170), Y(170))], wt)   # delantal
+        dr.rrect(LX(-118, 262), Y(262), LX(118, 236), Y(236), S(8), TURQ)   # cinta turquesa del delantal
+        dr.poly([(LX(100, 250), Y(250)), (LX(150, 210), Y(210)), (LX(130, 196), Y(196)), (LX(96, 240), Y(240))], TURQ_D)
+        dr.rrect(LX(-60, 360), Y(360), LX(0, 300), Y(300), S(6), (230, 228, 220))   # bolsillo
+        dr.line([(LX(-44, 372), Y(372)), (LX(-30, 330), Y(330))], (170, 176, 190), S(7))   # tijeras
+        dr.line([(LX(-20, 372), Y(372)), (LX(-34, 330), Y(330))], (170, 176, 190), S(7))
+        dr.ell(LX(-46, 378), Y(378), S(9), S(9), TURQ); dr.ell(LX(-18, 378), Y(378), S(9), S(9), TURQ)
+        dr.rrect(LX(10, 380), Y(380), LX(22, 320), Y(320), S(4), (60, 40, 30))   # peine
+        armc = grn
     else:
         torso((250, 246, 236))
         for k in range(5):
@@ -751,6 +764,13 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         dr.rrect(hx - SH(30), hy - SH(272), hx + SH(30), hy - SH(80), SH(10), TURQ)
         dr.rrect(hx - SH(200), hy - SH(150), hx + SH(200), hy - SH(96), SH(22), (40, 46, 70))
         dr.line([(hx - SH(150), hy - SH(136)), (hx - SH(60), hy - SH(136))], (150, 170, 220), SH(8), nolin=True)
+    if traje == "barbero":   # bonete medieval rojo vino (gorro plano y blando) con pluma turquesa
+        wine = (150, 40, 56)
+        dr.ell(hx + SH(20), hy - SH(170), SH(220), SH(70), wine, shade=True)
+        dr.rrect(hx - SH(180), hy - SH(170), hx + SH(180), hy - SH(118), SH(20), (120, 30, 44))
+        fl = math.sin(t * 4) * SH(10)
+        dr.poly([(hx + SH(120), hy - SH(190)), (hx + SH(300), hy - SH(330) + fl), (hx + SH(320), hy - SH(300) + fl), (hx + SH(150), hy - SH(170))], TURQ)
+        dr.line([(hx + SH(130), hy - SH(182)), (hx + SH(300), hy - SH(316) + fl)], TURQ_D, SH(5), nolin=True)
     if traje == "astronauta":   # aro del casco + brillo del vidrio
         X, Y0 = dr.cam.p(hx, hy - SH(10)); rx, ry = dr.cam.s(R * 1.32 * st), dr.cam.s(R * 1.32 * sq)
         ww = max(3, int(dr.cam.s(SH(22))))
