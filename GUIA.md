@@ -339,6 +339,9 @@ línea minimalista. Una serie mantiene el mismo estilo en sus 3 capítulos.
 - (2026-12-01) Reel DftxV0BBkx5 (https://www.instagram.com/reel/DftxV0BBkx5/): PENDIENTE de analizar. Instagram no abre desde
   aquí y vidIQ watch_shortform cuesta 10 créditos (quedan 5; se recargan el 12-dic). Analizarlo el 12-dic o cuando Daniel
   mande capturas/descripción, y anotar la lección.
+- (2026-12-03) Reel Dgdqk6sx_P6 (https://www.instagram.com/reel/Dgdqk6sx_P6/), Daniel: "usa esto para mejorar la animación y
+  dibujos". PENDIENTE: Instagram bloquea la lectura desde aquí y vidIQ watch_shortform cuesta 10 créditos (quedan 5, se recargan
+  el 12-dic). Analizarlo cuando Daniel mande capturas/el .mp4 o el 12-dic con vidIQ; aplicar la lección al motor vc.py.
 - Nuevas referencias que mande Daniel: añadirlas aquí con su lección.
 
 ## Redes
