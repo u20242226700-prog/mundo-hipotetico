@@ -327,8 +327,8 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         pts = [(LX(dx, dy), Y(dy)) for dx, dy in right] + [(LX(-dx, dy), Y(dy)) for dx, dy in reversed(right)]
         dr.poly(pts, col, shade=shade)
     def LX(dx, dy): return x + S(dx) * st + lean * S(dy) * 0.25
-    pants = {"sudadera": (40, 52, 92), "pirata": (60, 44, 36), "heladero": (44, 46, 60), "vikingo": (96, 70, 48), "vikingo_coach": (96, 70, 48), "astronauta": (226, 228, 236), "piloto": (70, 64, 60), "marinero": (246, 246, 250), "explorador": (150, 122, 80), "vaquero": (58, 84, 140), "maquinista": (58, 92, 150), "azteca": SKIN, "pieles": (128, 88, 58), "obrero": (92, 74, 56), "samurai": (62, 62, 84), "corredor": (206, 40, 46), "barbero": (110, 70, 44), "griego": SKIN}.get(traje, (40, 52, 92))
-    shoe = {"sudadera": (30, 30, 40), "pirata": (24, 20, 20), "astronauta": (120, 126, 140), "explorador": (92, 60, 36), "vaquero": (120, 70, 36), "maquinista": (60, 40, 30), "azteca": (150, 96, 50), "pieles": (236, 230, 220), "obrero": (110, 70, 40), "samurai": (196, 160, 110), "barbero": (90, 56, 36), "griego": (150, 100, 56)}.get(traje, (30, 30, 40))
+    pants = {"sudadera": (40, 52, 92), "pirata": (60, 44, 36), "heladero": (44, 46, 60), "vikingo": (96, 70, 48), "vikingo_coach": (96, 70, 48), "astronauta": (226, 228, 236), "piloto": (70, 64, 60), "marinero": (246, 246, 250), "explorador": (150, 122, 80), "vaquero": (58, 84, 140), "maquinista": (58, 92, 150), "azteca": SKIN, "pieles": (128, 88, 58), "obrero": (92, 74, 56), "samurai": (62, 62, 84), "corredor": (206, 40, 46), "barbero": (110, 70, 44), "griego": SKIN, "gamer": (52, 44, 96)}.get(traje, (40, 52, 92))
+    shoe = {"sudadera": (30, 30, 40), "pirata": (24, 20, 20), "astronauta": (120, 126, 140), "explorador": (92, 60, 36), "vaquero": (120, 70, 36), "maquinista": (60, 40, 30), "azteca": (150, 96, 50), "pieles": (236, 230, 220), "obrero": (110, 70, 40), "samurai": (196, 160, 110), "barbero": (90, 56, 36), "griego": (150, 100, 56), "gamer": (200, 60, 60)}.get(traje, (30, 30, 40))
     # piernas
     for sx in (-1, 1):   # piernas que se afinan (muslo → rodilla → tobillo) y zapatillas grandes
         hip, knee, ank = (LX(sx * 52 * AN, 230), Y(230)), (LX(sx * 50 * AN, 118), Y(118)), (LX(sx * 48 * AN, 34), Y(34))
@@ -552,6 +552,18 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         dr.line([(LX(-60, 440), Y(440)), (LX(80, 260), Y(260))], (180, 120, 40), S(6), nolin=True)
         dr.ell(LX(-80, 450), Y(450), S(20), S(20), TURQ); dr.ell(LX(-80, 450), Y(450), S(8), S(8), (180, 250, 255), nolin=True)   # broche
         armc = SKIN
+    elif traje == "gamer":   # héroe de videojuego: túnica naranja con hombreras, cinturón turquesa con hebilla de estrella, audífonos turquesa
+        org = (238, 118, 40); org_d = (196, 86, 28)
+        torso(org, 14)
+        dr.rrect(LX(-62, 476), Y(476), LX(62, 446), Y(446), S(12), org_d)   # cuello
+        for sx in (-1, 1): dr.ell(LX(sx * 96, 430), Y(430), S(46), S(34), (120, 126, 150))   # hombreras metálicas
+        dr.poly([(LX(-24, 420), Y(420)), (LX(24, 420), Y(420)), (LX(36, 380), Y(380)), (LX(0, 350), Y(350)), (LX(-36, 380), Y(380))], (255, 214, 40))   # emblema
+        dr.rrect(LX(-118, 290), Y(290), LX(118, 254), Y(254), S(8), TURQ)   # cinturón turquesa
+        dr.rrect(LX(-22, 296), Y(296), LX(22, 248), Y(248), S(6), (255, 214, 40))   # hebilla
+        for k in range(4):   # faldón con picos
+            xx = -110 + k * 55
+            dr.poly([(LX(xx, 254), Y(254)), (LX(xx + 55, 254), Y(254)), (LX(xx + 27, 196), Y(196))], org_d)
+        armc = org
     else:
         torso((250, 246, 236))
         for k in range(5):
@@ -785,6 +797,14 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         fl = math.sin(t * 4) * SH(10)
         dr.poly([(hx + SH(120), hy - SH(190)), (hx + SH(300), hy - SH(330) + fl), (hx + SH(320), hy - SH(300) + fl), (hx + SH(150), hy - SH(170))], TURQ)
         dr.line([(hx + SH(130), hy - SH(182)), (hx + SH(300), hy - SH(316) + fl)], TURQ_D, SH(5), nolin=True)
+    if traje == "gamer":   # audífonos de gamer turquesa con micrófono
+        dr.chord(hx, hy - SH(20), SH(212), SH(212), 190, 350, (40, 44, 60))
+        dr.chord(hx, hy - SH(20), SH(200), SH(200), 192, 348, TURQ_D)
+        for sx in (-1, 1):
+            dr.ell(hx + sx * SH(196), hy + SH(10), SH(52), SH(74), TURQ)
+            dr.ell(hx + sx * SH(204), hy + SH(10), SH(24), SH(40), (40, 44, 60), nolin=True)
+        dr.line([(hx - SH(196), hy + SH(60)), (hx - SH(140), hy + SH(150)), (hx - SH(70), hy + SH(165))], (40, 44, 60), SH(12))
+        dr.ell(hx - SH(66), hy + SH(165), SH(20), SH(16), (255, 214, 40))
     if traje == "griego":   # corona de laurel dorada-verde con cinta turquesa atrás
         for sx in (-1, 1):
             for k in range(6):
