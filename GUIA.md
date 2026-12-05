@@ -121,7 +121,7 @@ diferencie… a Nico puedes irle cambiando la ropa a veces")
   `dr.poly/ell/rrect/line/chord/pie/text` (todo plano, sin degradados). `tinta(dr)` = contornos + trama +
   saturación; luego `add_glow`, `add_cono` (reflectores) sobre el array; `acabado(f, T)` = viñeta + grano.
 - Personajes: `nico(dr, x, y_pies, s, t, traje=…, arms=(°,°), elbows=(°,°), mouth, expr, look, squash, sick, sweat)`
-  (expr: happy, happy_eyes, worried, nervous, shock, smug, angry; trajes: sudadera, pirata, heladero, ingeniero, vikingo [casco de cuernos], vikingo_coach [cinta y silbato], astronauta [casco de vidrio], piloto [gorro de cuero con gafas, bufanda turquesa], marinero [capitán de barco: gorra blanca con banda turquesa y ancla, chaqueta azul marino, pañuelo turquesa], explorador [salacot beige con banda turquesa, camisa caqui con bolsillos, pañuelo turquesa, cantimplora], vaquero [sombrero marrón con banda turquesa, camisa roja a cuadros, chaleco de cuero, pañuelo y hebilla turquesa], maquinista [gorra de rayas azul/blanca con botón turquesa, overol de mezclilla con tirantes, pañuelo turquesa, reloj de bolsillo], obrero, azteca, samurai, pieles, corredor [piloto de carreras: overol rojo con franja turquesa, casco abierto rojo con franja turquesa y visera levantada], barbero [barbero medieval: túnica verde, delantal blanco con cinta turquesa, tijeras con aros turquesa, bonete rojo vino con pluma turquesa]), `capitan()`, `loro()`, `aleta()`, `tiburon()`.
+  (expr: happy, happy_eyes, worried, nervous, shock, smug, angry; trajes: sudadera, pirata, heladero, ingeniero, vikingo [casco de cuernos], vikingo_coach [cinta y silbato], astronauta [casco de vidrio], piloto [gorro de cuero con gafas, bufanda turquesa], marinero [capitán de barco: gorra blanca con banda turquesa y ancla, chaqueta azul marino, pañuelo turquesa], explorador [salacot beige con banda turquesa, camisa caqui con bolsillos, pañuelo turquesa, cantimplora], vaquero [sombrero marrón con banda turquesa, camisa roja a cuadros, chaleco de cuero, pañuelo y hebilla turquesa], maquinista [gorra de rayas azul/blanca con botón turquesa, overol de mezclilla con tirantes, pañuelo turquesa, reloj de bolsillo], obrero, azteca, samurai, pieles, gamer [héroe de videojuego: túnica naranja con hombreras, cinturón turquesa con hebilla de estrella, audífonos turquesa con micrófono], corredor [piloto de carreras: overol rojo con franja turquesa, casco abierto rojo con franja turquesa y visera levantada], barbero [barbero medieval: túnica verde, delantal blanco con cinta turquesa, tijeras con aros turquesa, bonete rojo vino con pluma turquesa]), `capitan()`, `loro()`, `aleta()`, `tiburon()`.
   Para trajes nuevos agrega ramas en `nico()` (ver `plantillas/nico_vestuario.py`).
 - La serie La Ruleta de Nico usa SIEMPRE: escenario de ruleta con telones y reflectores, ruleta de 8 casillas
   (`SEG`, `ang_ruleta` para frenar en la casilla elegida), insignias "LA RULETA DE NICO" + "CAPÍTULO X/3",
@@ -253,6 +253,7 @@ línea minimalista. Una serie mantiene el mismo estilo en sus 3 capítulos.
   - En los estudios de lunes/miércoles/viernes revisa los hashtags de los outliers nuevos
     (`vidiq_instagram_tiktok_outlier_search`, 5 créditos, idioma es) y anota en `estudio.md` si aparece uno
     que se repita en 2+ videos virales; si es del tema del video, úsalo.
+- **Si Metricool dice "origin server took too long to respond" con el link raw** (pasó el 2026-12-05), usa jsDelivr con el hash del commit: `https://cdn.jsdelivr.net/gh/u20242226700-prog/mundo-hipotetico@<hash>/<ruta>/video.mp4` (límite 20 MB por archivo → exporta el video < 20 MB, p. ej. `-crf 29`).
 - `youtubeData`: `{"title": "<título ≤ 90 car. con emoji>", "type": "short", "privacy": "public", "madeForKids": false, "category": "COMEDY", "tags": [...]}`
 - `tiktokData`: `{"title": "<igual>", "privacyOption": "PUBLIC_TO_EVERYONE", "isAigc": true}`
 - **`autoPublish: true`** (Daniel lo pidió el 2026-11-12 18:09: "quiero que automáticamente se suba en TikTok
@@ -342,6 +343,7 @@ línea minimalista. Una serie mantiene el mismo estilo en sus 3 capítulos.
 - (2026-12-03) Reel Dgdqk6sx_P6 (https://www.instagram.com/reel/Dgdqk6sx_P6/), Daniel: "usa esto para mejorar la animación y
   dibujos". PENDIENTE: Instagram bloquea la lectura desde aquí y vidIQ watch_shortform cuesta 10 créditos (quedan 5, se recargan
   el 12-dic). Analizarlo cuando Daniel mande capturas/el .mp4 o el 12-dic con vidIQ; aplicar la lección al motor vc.py.
+- (2026-12-05) Aplicada la lección (5) en la serie VIDEOJUEGO: `pixelar(img, b=7, colores=40)` en `episodios/2026-12-05-1800-ruleta-videojuego/ruleta.py` convierte el cuadro vector+cómic en pixel art (los planos devuelven `(img, sacudida, pix)`), con HUD de corazones de píxeles y música chiptune. Reutilizar en los caps. 2 y 3.
 - Nuevas referencias que mande Daniel: añadirlas aquí con su lección.
 
 ## Redes
