@@ -1,0 +1,572 @@
+[
+{
+"i": 1,
+"voz": "N",
+"texto": "Tokio, veintinueve de diciembre de mil novecientos ochenta y nueve. Llueve sobre los letreros de neón de Shinjuku."
+},
+{
+"i": 2,
+"voz": "N",
+"texto": "Tienes veinticuatro años, un traje carísimo y, en el bolsillo, un contrato que alguien tiene que firmar antes del amanecer."
+},
+{
+"i": 3,
+"voz": "HANA",
+"texto": "Siéntate, hijo. El té se enfría. ¿Viniste a comer… o a echarme?"
+},
+{
+"i": 4,
+"voz": "N",
+"texto": "¿Cómo terminaste aquí? Pero empecemos por el principio."
+},
+{
+"i": 5,
+"voz": "N",
+"texto": "Es mil novecientos ochenta y cinco. Te llamas Kenji, tienes veinte años y vienes de un pueblo de pescadores del norte de Japón."
+},
+{
+"i": 6,
+"voz": "N",
+"texto": "Llegas de noche a la estación de Ueno, la puerta de entrada a Tokio para miles de jóvenes del norte que buscan trabajo."
+},
+{
+"i": 7,
+"voz": "N",
+"texto": "Y Tokio te golpea en la cara: millones de luces, pantallas gigantes y gente que camina rapidísimo."
+},
+{
+"i": 8,
+"voz": "N",
+"texto": "Y en septiembre de ese año, las grandes potencias firman el Acuerdo Plaza, y el yen empieza a valer muchísimo más."
+},
+{
+"i": 9,
+"voz": "N",
+"texto": "Los bancos empiezan a prestar dinero barato. Muy barato. Y todo el mundo quiere comprar terrenos."
+},
+{
+"i": 10,
+"voz": "N",
+"texto": "Pero tú no tienes nada de eso. Tienes una maleta, una dirección escrita a mano… y hambre."
+},
+{
+"i": 11,
+"voz": "N",
+"texto": "La dirección es de un pequeño restaurante de fideos soba, apretado entre dos edificios enormes."
+},
+{
+"i": 12,
+"voz": "N",
+"texto": "La dueña es la señora Hana, de setenta y dos años. Abrió el local con su esposo en mil novecientos cuarenta y seis, cuando Tokio estaba en ruinas."
+},
+{
+"i": 13,
+"voz": "HANA",
+"texto": "¿Tú eres el sobrino de Tanaka? Estás flaco como un palillo. Primero comes, luego hablamos de trabajo."
+},
+{
+"i": 14,
+"voz": "N",
+"texto": "Te contrata para lavar platos. Duermes en un cuartito de cuatro tatamis, arriba del local."
+},
+{
+"i": 15,
+"voz": "N",
+"texto": "Trabajas desde las seis de la mañana. Ganas poco, pero la sopa de la señora Hana es la mejor de Shinjuku."
+},
+{
+"i": 16,
+"voz": "N",
+"texto": "Hasta que una noche, en el barrio de Kabukicho, alguien se fija en ti."
+},
+{
+"i": 17,
+"voz": "N",
+"texto": "Traje blanco, lentes oscuros, el pelo lleno de rizos apretados y una sonrisa de un millón de yenes."
+},
+{
+"i": 18,
+"voz": "RYU",
+"texto": "Oye, chico del norte. Te vi cargar esas cajas. Tienes buenos brazos… y cara de que nadie te paga lo justo."
+},
+{
+"i": 19,
+"voz": "N",
+"texto": "Se llama Ryu. Te invita a una sala de pachinko, llena de máquinas ruidosas y bolitas de metal."
+},
+{
+"i": 20,
+"voz": "RYU",
+"texto": "Mi jefe necesita un chofer. Alguien callado, puntual y que no haga preguntas. Paga diez veces lo que te da la abuela."
+},
+{
+"i": 21,
+"voz": "N",
+"texto": "Diez veces. Piensas en tu madre, en el pueblo, en el barco de tu padre que ya casi no sale al mar."
+},
+{
+"i": 22,
+"voz": "N",
+"texto": "Ryu deja una tarjeta sobre la mesa. Tiene dibujada una araña dorada."
+},
+{
+"i": 23,
+"voz": "N",
+"texto": "Y tú, sin saber muy bien por qué… la guardas en el bolsillo."
+},
+{
+"i": 24,
+"voz": "N",
+"texto": "La oficina de la familia Kumo está en el tercer piso de un edificio gris. Y lo más raro es que no se esconde."
+},
+{
+"i": 25,
+"voz": "N",
+"texto": "En los años ochenta, muchas bandas yakuza tenían oficinas con su nombre y su emblema en la puerta, como si fueran una empresa más."
+},
+{
+"i": 26,
+"voz": "N",
+"texto": "La policía calculaba que había casi noventa mil yakuzas y asociados en todo Japón."
+},
+{
+"i": 27,
+"voz": "N",
+"texto": "Adentro hay sofás de cuero negro, un pequeño altar en la pared y un hombre que nunca levanta la voz."
+},
+{
+"i": 28,
+"voz": "N",
+"texto": "Es el señor Kuroda, el jefe. Los suyos lo llaman oyabun, que significa algo así como padre."
+},
+{
+"i": 29,
+"voz": "KUR",
+"texto": "Ryu dice que eres honesto. Aquí la honestidad vale mucho, Kenji. Pero la lealtad… vale más."
+},
+{
+"i": 30,
+"voz": "N",
+"texto": "Y así empieza tu nueva vida. Ya no lavas platos: manejas un Mercedes negro y abres puertas."
+},
+{
+"i": 31,
+"voz": "N",
+"texto": "Te compras tu primer traje de hombreras anchas. Te miras al espejo y casi no te reconoces."
+},
+{
+"i": 32,
+"voz": "N",
+"texto": "Tu trabajo es esperar. Esperar afuera de restaurantes caros, de clubes y de bancos."
+},
+{
+"i": 33,
+"voz": "N",
+"texto": "Y escuchar. Porque desde el asiento del chofer se oye todo."
+},
+{
+"i": 34,
+"voz": "RYU",
+"texto": "El jefe dice que los bancos le prestan a cualquiera. Compras un terreno hoy y mañana vale el doble. ¡Es dinero que cae del cielo!"
+},
+{
+"i": 35,
+"voz": "N",
+"texto": "No exagera tanto. En pocos años, el precio de los terrenos en Tokio sube como nunca antes en la historia."
+},
+{
+"i": 36,
+"voz": "N",
+"texto": "Pero hay un problema: en los terrenos que quieren las constructoras viven familias, hay tiendas pequeñas y casas viejas."
+},
+{
+"i": 37,
+"voz": "N",
+"texto": "Gente que no quiere vender. Y ahí entran ellos."
+},
+{
+"i": 38,
+"voz": "N",
+"texto": "En Japón había una palabra para ese trabajo: jiageya. Su oficio era sacar a la gente de su terreno… por las buenas o por las malas."
+},
+{
+"i": 39,
+"voz": "N",
+"texto": "Una noche de mil novecientos ochenta y seis, Kuroda te llama a una sala de tatamis."
+},
+{
+"i": 40,
+"voz": "N",
+"texto": "Hay una mesa baja, dos copas de sake y testigos en silencio. Es la ceremonia del sakazuki."
+},
+{
+"i": 41,
+"voz": "N",
+"texto": "Si bebes de esa copa, el jefe se vuelve tu padre, y la banda, tu familia. Para siempre."
+},
+{
+"i": 42,
+"voz": "N",
+"texto": "Y bebes."
+},
+{
+"i": 43,
+"voz": "KUR",
+"texto": "Bienvenido a la familia, hijo. Ahora… la familia necesita un favor."
+},
+{
+"i": 44,
+"voz": "N",
+"texto": "Mil novecientos ochenta y siete. Tokio está loca de dinero."
+},
+{
+"i": 45,
+"voz": "N",
+"texto": "Hay cafés con hojitas de oro, los taxis no paran y las discotecas están llenas toda la noche."
+},
+{
+"i": 46,
+"voz": "RYU",
+"texto": "¡Kenji! ¡Esta noche invita la familia! En Tokio ahora hasta los taxistas compran acciones."
+},
+{
+"i": 47,
+"voz": "N",
+"texto": "Se decía que, en su punto más alto, el terreno del Palacio Imperial de Tokio valía más que todo el estado de California."
+},
+{
+"i": 48,
+"voz": "N",
+"texto": "Y la familia Kumo está metida hasta el cuello: presta dinero, compra terrenos y vende terrenos."
+},
+{
+"i": 49,
+"voz": "N",
+"texto": "Una constructora quiere levantar un rascacielos de cuarenta pisos en una esquina de Shinjuku."
+},
+{
+"i": 50,
+"voz": "N",
+"texto": "Ya compró casi toda la cuadra. Solo falta un pedacito: un local viejo de madera."
+},
+{
+"i": 51,
+"voz": "N",
+"texto": "Ryu desdobla el mapa y pone el dedo encima."
+},
+{
+"i": 52,
+"voz": "RYU",
+"texto": "Este. Un puestito de fideos. La vieja no quiere vender ni por todo el oro de Tokio."
+},
+{
+"i": 53,
+"voz": "N",
+"texto": "Miras el mapa. Conoces esa esquina. Conoces ese letrero."
+},
+{
+"i": 54,
+"voz": "N",
+"texto": "Es Soba Hana. El restaurante de la señora Hana."
+},
+{
+"i": 55,
+"voz": "KUR",
+"texto": "Tú la conoces, ¿verdad? Mejor. A ti te va a escuchar. Tienes hasta fin de año."
+},
+{
+"i": 56,
+"voz": "N",
+"texto": "Pero la vieja no cede ese año. Ni el siguiente. Kuroda pone una fecha final: el veintinueve de diciembre de mil novecientos ochenta y nueve."
+},
+{
+"i": 57,
+"voz": "N",
+"texto": "Ese es el trato. O consigues la firma… o la familia mandará a otros. Y los otros no van a tomar té."
+},
+{
+"i": 58,
+"voz": "N",
+"texto": "Vuelves a Soba Hana por primera vez en mucho tiempo, con traje caro y lentes oscuros."
+},
+{
+"i": 59,
+"voz": "HANA",
+"texto": "¡Kenji! Mírate, pareces un actor de cine. Siéntate, siéntate. ¿Ya comiste?"
+},
+{
+"i": 60,
+"voz": "N",
+"texto": "No te pregunta nada. Te sirve un tazón y se sienta frente a ti, como antes."
+},
+{
+"i": 61,
+"voz": "N",
+"texto": "Le explicas la oferta: muchísimo dinero, un departamento nuevo y no volver a trabajar nunca más."
+},
+{
+"i": 62,
+"voz": "HANA",
+"texto": "Mi esposo puso cada tabla de esta casa con sus manos. Cuando todo Tokio era ceniza, aquí la gente comía caliente."
+},
+{
+"i": 63,
+"voz": "HANA",
+"texto": "El dinero se va, hijo. Lo que se construye con cariño… se queda."
+},
+{
+"i": 64,
+"voz": "N",
+"texto": "Sales de ahí sin la firma. Y Ryu ya te espera afuera, recargado en el Mercedes."
+},
+{
+"i": 65,
+"voz": "RYU",
+"texto": "¿Nada? Entonces lo hacemos a mi manera. Camiones haciendo ruido toda la noche, clientes asustados… y un día, la vieja se cansa."
+},
+{
+"i": 66,
+"voz": "N",
+"texto": "Y empieza. Camiones estacionados frente al local. Hombres serios sentados en la puerta. Los clientes dejan de venir."
+},
+{
+"i": 67,
+"voz": "N",
+"texto": "Tú manejas el auto. Tú miras desde lejos. Y no dices nada."
+},
+{
+"i": 68,
+"voz": "N",
+"texto": "Hasta que una tarde, en una cafetería, un hombre se sienta en tu mesa sin pedir permiso."
+},
+{
+"i": 69,
+"voz": "N",
+"texto": "Gabardina gastada, cara de no haber dormido en años. Es el detective Mori, de la división contra el crimen organizado."
+},
+{
+"i": 70,
+"voz": "MORI",
+"texto": "Sé quién eres, Kenji. Sé para quién manejas. Y sé que todavía no has hecho nada de lo que no puedas regresar."
+},
+{
+"i": 71,
+"voz": "N",
+"texto": "Pone una foto sobre la mesa. Eres tú, frente a Soba Hana, al lado del Mercedes."
+},
+{
+"i": 72,
+"voz": "MORI",
+"texto": "Las cosas están cambiando. Pronto habrá una ley contra las bandas. Y cuando caigan, caerán todos. Piénsalo."
+},
+{
+"i": 73,
+"voz": "N",
+"texto": "Y se va, dejando su tarjeta. Ahora tienes dos tarjetas en el bolsillo: una araña dorada… y el número de un policía."
+},
+{
+"i": 74,
+"voz": "N",
+"texto": "Llega diciembre de mil novecientos ochenta y nueve. La bolsa de Tokio rompe récords todos los días."
+},
+{
+"i": 75,
+"voz": "N",
+"texto": "Y Kuroda pierde la paciencia."
+},
+{
+"i": 76,
+"voz": "KUR",
+"texto": "Mañana, Kenji. Si mañana no hay firma, Ryu se encargará. Y tú… habrás decepcionado a tu padre."
+},
+{
+"i": 77,
+"voz": "N",
+"texto": "Y así llegas a esta noche. Lluvia, neón, un contrato en el bolsillo… y una taza de té que se enfría."
+},
+{
+"i": 78,
+"voz": "N",
+"texto": "Veintinueve de diciembre. Once de la noche. La señora Hana te sirve té, igual que la primera noche."
+},
+{
+"i": 79,
+"voz": "N",
+"texto": "Pones el contrato sobre la mesa. Ella lo mira. Y luego te mira a ti."
+},
+{
+"i": 80,
+"voz": "HANA",
+"texto": "Si firmo… ¿a ti te va bien?"
+},
+{
+"i": 81,
+"voz": "N",
+"texto": "Te quedas callado. Porque la verdad es que no. A ti no te va bien de ninguna manera."
+},
+{
+"i": 82,
+"voz": "N",
+"texto": "Si consigues la firma, subes en la familia… y te conviertes en otro Ryu."
+},
+{
+"i": 83,
+"voz": "N",
+"texto": "Si no la consigues, Ryu entra por esa puerta. Y la familia no perdona a los que fallan."
+},
+{
+"i": 84,
+"voz": "N",
+"texto": "Miras el contrato. Miras la sopa. Y entonces haces algo que nunca habías hecho: decides tú."
+},
+{
+"i": 85,
+"voz": "N",
+"texto": "Y rompes el contrato en dos."
+},
+{
+"i": 86,
+"voz": "HANA",
+"texto": "Ay, hijo… ¿y ahora qué vas a hacer?"
+},
+{
+"i": 87,
+"voz": "N",
+"texto": "Suena la campanita de la puerta. Son las once y media. Es Ryu. Y no viene solo."
+},
+{
+"i": 88,
+"voz": "RYU",
+"texto": "Kenji, Kenji… El jefe tenía razón. Te ablandó la sopa de la abuela."
+},
+{
+"i": 89,
+"voz": "N",
+"texto": "Te levantas y te pones entre Ryu y la señora Hana. Te tiemblan las piernas."
+},
+{
+"i": 90,
+"voz": "TU",
+"texto": "Ella no va a firmar, Ryu. Y yo no voy a obligarla. Díselo al jefe."
+},
+{
+"i": 91,
+"voz": "N",
+"texto": "Ryu da un paso al frente. Y en ese momento se abre la puerta de la cocina."
+},
+{
+"i": 92,
+"voz": "N",
+"texto": "Son los clientes de siempre: tres taxistas, el cartero y el vendedor de tofu de la esquina. Hana los llamó por teléfono."
+},
+{
+"i": 93,
+"voz": "HANA",
+"texto": "En esta casa se come. No se pelea. ¿Ustedes van a pedir algo… o se van?"
+},
+{
+"i": 94,
+"voz": "N",
+"texto": "Y detrás de ellos, con la gabardina empapada, aparece el detective Mori."
+},
+{
+"i": 95,
+"voz": "MORI",
+"texto": "Buenas noches, Ryu. Qué casualidad. Justo quería hablar contigo de unos camiones."
+},
+{
+"i": 96,
+"voz": "N",
+"texto": "Ryu mira a todos. Hace cuentas. Y se va sin decir una sola palabra."
+},
+{
+"i": 97,
+"voz": "N",
+"texto": "Ese mismo día, la bolsa de Tokio había cerrado el año en treinta y ocho mil novecientos quince puntos. El récord más alto de su historia."
+},
+{
+"i": 98,
+"voz": "N",
+"texto": "Todos creen que la fiesta no se acabará nunca. Están a punto de descubrir que sí."
+},
+{
+"i": 99,
+"voz": "N",
+"texto": "Pocos días después, llega una postal a las oficinas de todas las bandas. Se llama hamon: es tu expulsión de la familia."
+},
+{
+"i": 100,
+"voz": "N",
+"texto": "Desde ese día, ninguna banda puede trabajar contigo. Para ellos ya no existes. Y eso, aunque no lo creas, es una suerte."
+},
+{
+"i": 101,
+"voz": "TU",
+"texto": "Señora Hana, ya no tengo Mercedes ni traje. ¿Todavía necesita a alguien que lave platos?"
+},
+{
+"i": 102,
+"voz": "N",
+"texto": "Porque en mil novecientos noventa, la burbuja estalla. La bolsa se desploma y los terrenos empiezan a perder valor."
+},
+{
+"i": 103,
+"voz": "N",
+"texto": "En menos de tres años, la bolsa pierde más de la mitad de su valor, y los bancos se quedan con montañas de deudas."
+},
+{
+"i": 104,
+"voz": "N",
+"texto": "El rascacielos de cuarenta pisos nunca se construye. La cuadra queda vacía, con cercas oxidadas."
+},
+{
+"i": 105,
+"voz": "N",
+"texto": "En mil novecientos noventa y uno, Japón aprueba una ley contra las bandas. Entra en vigor en marzo de mil novecientos noventa y dos."
+},
+{
+"i": 106,
+"voz": "N",
+"texto": "Los emblemas desaparecen de las puertas. Ryu termina detenido por extorsión, y Kuroda pierde casi todo lo que compró."
+},
+{
+"i": 107,
+"voz": "N",
+"texto": "¿Y tú? Tú vuelves a lavar platos."
+},
+{
+"i": 108,
+"voz": "HANA",
+"texto": "Más agua, Kenji. La masa de soba es como la gente: si la aprietas mucho, se rompe."
+},
+{
+"i": 109,
+"voz": "N",
+"texto": "Te enseña su receta paso a paso. Tardas tres años en hacer unos fideos que ella no devuelva a la olla."
+},
+{
+"i": 110,
+"voz": "N",
+"texto": "Hoy, más de treinta años después, Soba Hana sigue abierta. Rodeada de rascacielos, pequeña y testaruda."
+},
+{
+"i": 111,
+"voz": "N",
+"texto": "Detrás del mostrador hay un señor de pelo blanco que cocina los mejores fideos de Shinjuku. Ese señor eres tú."
+},
+{
+"i": 112,
+"voz": "N",
+"texto": "Y en la pared, junto a una foto de la señora Hana, hay un contrato roto en dos. Enmarcado."
+},
+{
+"i": 113,
+"voz": "N",
+"texto": "Ahora dime tú: ¿qué habrías hecho? ¿Firmar y subir en la familia, huir de Tokio… o romper el contrato?"
+},
+{
+"i": 114,
+"voz": "N",
+"texto": "Y cuéntame en los comentarios cuál hago el próximo domingo: ¿el chef de Versalles o el pirata del Caribe?"
+}
+]

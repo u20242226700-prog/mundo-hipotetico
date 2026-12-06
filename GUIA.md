@@ -398,6 +398,18 @@ Nico ni nada de eso". → NO usar compilar.py ni reciclar Shorts. NO aparece Nic
 - **GitHub no acepta archivos > 100 MB**: el video final debe quedar < 100 MB (no 150). El grano de película no
   comprime: en el pase final usar `hqdn3d` + 2 pasadas a ~1,1 Mbps (ver historial del 22-nov).
 - Pendiente de mejorar: manos/brazos más naturales, más poses, cuerpos menos rectangulares, bocas con más formas.
+- **Ampliado el 2026-12-06 (2.º largo: Yakuza Tokio 1989, `episodios/largos/2026-12-06-yakuza-tokio/`):** atributos nuevos
+  `gafas`, `pelo_estilo` (punch, peinado, mono, desordenado, calvo), `kimono`+`obi`, `mujer`, `cadena`; poses `maleta`,
+  `contrato`, `te`, `tazon`, `sake`, `telefono`, `masa`; músicas `citypop`, `koto`, `neon`, `nostalgia`; ambientes `neon`,
+  `pachinko`, `tren`; sfx `rasgar` (fx "rasgar"). Ganchos genéricos: `escenas.VOZ_A_PERS`, `cine.GENTE = fn(random)->kwargs`
+  (gente de fondo de la época), `acto["lugar"]` (subtítulo del título de acto), `escenas.musica_vol(m)`, y `escenas.luz(esc)`
+  puede cambiar `cine.PALETA["lamp"]` (color de la luz de contorno por escena: neón magenta/cian vs. ámbar).
+  Fuentes japonesas: `/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc` y `NotoSerifCJK-Bold.ttc`.
+- Voces del largo: 3 subagentes en paralelo (narrador mitad A, mitad B, personajes) → ~6 min. El resultado de Speko se guarda
+  solo en `tool-results/…txt` y el .wav en `tool-results/mcp-Speko-blob-….wav` (la ruta viene en el texto del .txt).
+  Narrador ×1.45 y personajes ×1.25 dan ≈ 9:48 con ~10.000 caracteres de guion.
+- Render: 6 actos ≈ 20 min con 2 procesos; compresión final 2 pasadas (`-preset faster`, 1100k, hqdn3d, loudnorm) ≈ 15 min:
+  lánzala con `nohup` en segundo plano (el comando en primer plano se corta a los 10 min).
 
 ## Calidad (pedido de Daniel el 2026-11-12: "que no se vean tan sencillos") — OBLIGATORIO
 ### Historia y guion

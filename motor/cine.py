@@ -205,6 +205,14 @@ POSES = {
     "esposado":   dict(A=((0.82, 2.7), (0.14, 3.3)), B=((-0.82, 2.7), (-0.14, 3.3)), obj="esposas"),
     "botella":    dict(A=((1.25, 2.6), (1.55, 2.2)), B=((-0.98, 2.55), (-0.92, 3.65)), obj="botella"),
     "baile":      dict(A=((1.2, 1.4), (1.55, 0.55)), B=((-1.15, 2.6), (-1.55, 2.15))),
+    # --- añadidas 2026-12-06 (Yakuza Tokio)
+    "maleta":     dict(A=((1.0, 2.55), (0.98, 3.55)), B=((-0.98, 2.55), (-0.92, 3.65)), obj="maleta"),
+    "contrato":   dict(A=((1.05, 2.5), (0.62, 2.18)), B=((-0.98, 2.55), (-0.92, 3.65)), obj="contrato"),
+    "te":         dict(A=((1.02, 2.5), (0.62, 2.42)), B=((-1.0, 2.5), (0.2, 2.5)), obj="te"),
+    "tazon":      dict(A=((1.02, 2.5), (0.78, 2.45)), B=((-1.0, 2.5), (0.05, 2.5)), obj="tazon"),
+    "sake":       dict(A=((1.12, 2.3), (0.6, 1.3)), B=((-0.98, 2.55), (-0.92, 3.65)), obj="sake"),
+    "telefono":   dict(A=((0.98, 2.55), (0.92, 3.65)), B=((-1.05, 1.75), (-0.36, 0.7)), obj="telefono"),
+    "masa":       dict(A=((1.05, 2.4), (0.75, 2.45)), B=((-1.0, 2.4), (0.05, 2.5)), obj="masa"),
 }
 
 PERS = {}   # se llena con definir_personaje()
@@ -215,7 +223,8 @@ def definir_personaje(nombre, **kw):
                 col_sombrero=P("dark"), banda=P("ink"), saco=P("mid"), pantalon=P("dark"), camisa=P("paper"),
                 corbata=None, chaleco=None, delantal=None, bigote=None, cejas=P("ink"), rayas=False,
                 mangas_cortas=False, tirantes=None, capa=None, gorro_pan=False, abrigo=False, mandibula=1.0,
-                nariz=1.0, edad=0, barba=False, palillo=False, cigarro=False)
+                nariz=1.0, edad=0, barba=False, palillo=False, cigarro=False,
+                gafas=False, pelo_estilo=None, kimono=None, obi=None, mujer=False, cadena=None)
     base.update(kw)
     PERS[nombre] = base
 
@@ -273,6 +282,8 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
             _arm(L, sx, sy, (hh, hh), hand, u, c["piel"], 0.3, 0.24, OL)
         L.ell(X(hand[0]), sy + hand[1] * u, 0.17 * u, 0.15 * u, c["piel"], OL, ow * 0.8)
         return hand
+    if c["kimono"]:
+        mang = c["kimono"]
     hB = brazo("B")
     # --- piernas
     hipy, piey = 3.62, cab - 0.12
@@ -280,6 +291,14 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
         x0 = s * 0.08
         L.poly([(X(x0 + s * 0.02), Y(hipy)), (X(s * 0.62 * an), Y(hipy)), (X(s * 0.46), Y(piey)), (X(s * 0.1), Y(piey))], pant, OL, ow)
         L.poly([(X(s * 0.08), Y(piey - 0.05)), (X(s * 0.5 + 0.22), Y(piey - 0.05)), (X(s * 0.52 + 0.3), Y(piey + 0.18)), (X(s * 0.05), Y(piey + 0.18))], OL)
+    # --- kimono (túnica hasta los tobillos)
+    if c["kimono"]:
+        kc = c["kimono"]
+        L.poly([(X(-0.9 * an), Y(1.3)), (X(0.9 * an), Y(1.3)), (X(0.95 * an + pz * 0.5), Y(3.0)), (X(0.78 * an), Y(piey + 0.1)),
+                (X(-0.78 * an), Y(piey + 0.1)), (X(-0.95 * an - pz * 0.5), Y(3.0))], kc, OL, ow)
+        L.line([(X(0.12), Y(3.4)), (X(0.3), Y(piey + 0.08))], shade(kc, 0.7), 0.03 * u)
+        for k2 in range(4):
+            L.line([(X(-0.6 + k2 * 0.25), Y(3.6)), (X(-0.62 + k2 * 0.27), Y(piey))], shade(kc, 0.85), 0.012 * u)
     # --- abrigo largo
     if c["abrigo"]:
         L.poly([(X(-0.98 * an), Y(1.35)), (X(0.98 * an), Y(1.35)), (X(1.05 * an), Y(5.4)), (X(-1.05 * an), Y(5.4))], saco, OL, ow)
@@ -290,7 +309,7 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
              (X(0.64 * an + pz * 0.2), Y(hipy + 0.05)), (X(-0.64 * an - pz * 0.2), Y(hipy + 0.05)),
              (X(-0.68 * an - pz * 0.45), Y(3.2)), (X(-0.74 * an - pz * 0.7), Y(2.7)), (X(-0.86 * an - pz * 0.3), Y(1.98)),
              (X(-0.97 * an), Y(1.45)), (X(-0.72 * an), Y(1.22))]
-    L.poly(torso, saco, OL, ow)
+    L.poly(torso, c["kimono"] or saco, OL, ow)
     if c["rayas"]:
         for i in range(-6, 7):
             xx = i * 0.14 * an
@@ -299,7 +318,14 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
     if not c["mangas_cortas"] or c["chaleco"]:
         pass
     vcol = c["chaleco"] or cam
-    if c["mangas_cortas"]:
+    if c["kimono"]:
+        kc = c["kimono"]
+        L.poly([(X(-0.34), Y(1.12)), (X(-0.1), Y(1.12)), (X(0.45 * an), Y(2.95)), (X(0.22 * an), Y(2.95))], cam, OL, ow * 0.7)
+        L.poly([(X(0.34), Y(1.12)), (X(0.12), Y(1.12)), (X(-0.2), Y(2.0)), (X(0.4 * an), Y(2.95)), (X(0.6 * an), Y(2.6))], shade(kc, 0.92), OL, ow * 0.7)
+        oc = c["obi"] or P("red")
+        L.poly([(X(-0.74 * an - pz * 0.6), Y(2.92)), (X(0.74 * an + pz * 0.6), Y(2.92)), (X(0.7 * an + pz * 0.5), Y(3.42)), (X(-0.7 * an - pz * 0.5), Y(3.42))], oc, OL, ow)
+        L.line([(X(-0.7 * an), Y(3.17)), (X(0.7 * an), Y(3.17))], shade(oc, 1.3), 0.025 * u)
+    elif c["mangas_cortas"]:
         L.poly(torso, cam, OL, ow)
         if c["chaleco"]:
             L.poly([(X(-0.62 * an), Y(1.35)), (X(-0.12), Y(1.35)), (X(0.0), Y(2.4)), (X(0.12), Y(1.35)), (X(0.62 * an), Y(1.35)),
@@ -323,11 +349,13 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
                 (X(-0.68 * an), Y(5.0)), (X(-0.72 * an - pz * 0.4), Y(2.8))], c["delantal"], OL, ow)
         L.line([(X(-0.75 * an - pz * 0.4), Y(2.8)), (X(0.75 * an + pz * 0.4), Y(2.8))], shade(c["delantal"], 0.7), 0.06 * u)
     # cinturón
-    if not c["abrigo"] and not c["delantal"] and c["mangas_cortas"]:
+    if not c["abrigo"] and not c["delantal"] and c["mangas_cortas"] and not c["kimono"]:
         L.rect(X(-0.66 * an), Y(hipy - 0.08), X(0.66 * an), Y(hipy + 0.06), OL)
     # cuello
     L.poly([(X(-0.17), Y(0.9)), (X(0.17), Y(0.9)), (X(0.2), Y(1.2)), (X(-0.2), Y(1.2))], c["piel"], OL, ow)
     L.poly([(X(-0.26), Y(1.08)), (X(0.0), Y(1.3)), (X(0.26), Y(1.08)), (X(0.22), Y(1.2)), (X(-0.22), Y(1.2))], cam, OL, ow * 0.7)
+    if c["cadena"]:
+        L.arc(X(0.0), Y(1.2), 0.24 * u, 0.3 * u, 20, 160, c["cadena"], 0.035 * u)
     # --- objeto sostenido y brazo A
     obj = po.get("obj")
     if obj == "caja":
@@ -358,6 +386,31 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
         L.poly([(X(1.45), Y(1.7)), (X(1.62), Y(1.68)), (X(1.75), Y(2.4)), (X(1.5), Y(2.45))], (60, 80, 50), OL, ow * 0.6)
     elif obj == "palma":
         pass
+    elif obj == "maleta":
+        L.poly([(X(0.45), Y(3.55)), (X(1.55), Y(3.55)), (X(1.55), Y(4.45)), (X(0.45), Y(4.45))], (112, 70, 48), OL, ow)
+        L.rect(X(0.45), Y(3.92), X(1.55), Y(3.98), shade((112, 70, 48), 0.6))
+        L.arc(X(1.0), Y(3.55), 0.18 * u, 0.12 * u, 180, 360, OL, 0.05 * u)
+        L.rect(X(0.6), Y(3.62), X(0.7), Y(3.72), (200, 180, 120))
+        L.rect(X(1.3), Y(3.62), X(1.4), Y(3.72), (200, 180, 120))
+    elif obj == "contrato":
+        L.poly([(X(0.38), Y(1.72)), (X(0.98), Y(1.66)), (X(1.02), Y(2.42)), (X(0.42), Y(2.48))], (240, 236, 226), OL, ow * 0.7)
+        for k2 in range(5):
+            L.line([(X(0.48), Y(1.82 + k2 * 0.1)), (X(0.9), Y(1.78 + k2 * 0.1))], (120, 120, 130), 0.018 * u)
+        L.ell(X(0.86), Y(2.32), 0.06 * u, 0.06 * u, (200, 30, 40))
+    elif obj == "te":
+        L.poly([(X(0.48), Y(2.22)), (X(0.76), Y(2.22)), (X(0.72), Y(2.48)), (X(0.52), Y(2.48))], (196, 210, 190), OL, ow * 0.7)
+    elif obj == "tazon":
+        L.chord(X(0.42), Y(2.3), 0.5 * u, 0.32 * u, 0, 180, (150, 40, 36))
+        L.arc(X(0.42), Y(2.3), 0.5 * u, 0.32 * u, 0, 180, OL, ow)
+        L.ell(X(0.42), Y(2.3), 0.5 * u, 0.09 * u, (210, 170, 110), OL, ow * 0.8)
+        for k2 in range(4):
+            L.line([(X(0.15 + k2 * 0.18), Y(2.27)), (X(0.25 + k2 * 0.18), Y(2.33))], (240, 220, 170), 0.02 * u)
+    elif obj == "sake":
+        L.ell(X(0.6), Y(1.2), 0.2 * u, 0.06 * u, (170, 30, 34), OL, ow * 0.7)
+        L.chord(X(0.6), Y(1.2), 0.2 * u, 0.12 * u, 0, 180, (170, 30, 34))
+    elif obj == "masa":
+        L.ell(X(0.42), Y(2.68), 0.95 * u, 0.2 * u, (186, 150, 106), OL, ow)
+        L.ell(X(0.4), Y(2.52), 0.5 * u, 0.15 * u, (236, 226, 200), OL, ow * 0.8)
     # --- CABEZA (3/4 hacia la derecha)
     hx, hy = 0.0, 0.5
     piel = c["piel"]
@@ -371,9 +424,27 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
     L.poly(jaw, piel, OL, ow)
     L.ell(X(hx), Y(0.42), 0.35 * u, 0.38 * u, piel)
     # pelo
-    if not c["sombrero"] or c["sombrero"] in ("gorra",):
-        L.chord(X(-0.02), Y(0.36), 0.39 * u, 0.36 * u, 180, 360, c["pelo"])
-        L.poly([(X(-0.38), Y(0.36)), (X(-0.36), Y(0.62)), (X(-0.26), Y(0.42))], c["pelo"])
+    pe = c["pelo_estilo"]
+    if (not c["sombrero"] or c["sombrero"] in ("gorra",)) and pe != "calvo":
+        pc = c["pelo"]
+        if pe == "mono":
+            L.ell(X(-0.3), Y(0.06), 0.2 * u, 0.17 * u, pc, OL, ow)
+        L.chord(X(-0.02), Y(0.36), 0.39 * u, 0.36 * u, 180, 360, pc)
+        L.poly([(X(-0.38), Y(0.36)), (X(-0.36), Y(0.62)), (X(-0.26), Y(0.42))], pc)
+        if pe == "punch":
+            for (px_, py_) in [(-0.3, 0.12), (-0.15, 0.03), (0.02, 0.0), (0.18, 0.05), (0.31, 0.14), (-0.36, 0.28),
+                               (-0.22, 0.17), (-0.06, 0.12), (0.1, 0.12), (0.25, 0.2), (0.36, 0.3)]:
+                L.ell(X(px_), Y(py_), 0.085 * u, 0.075 * u, pc, OL, ow * 0.5)
+        elif pe == "peinado":
+            L.poly([(X(-0.36), Y(0.3)), (X(-0.2), Y(-0.04)), (X(0.2), Y(-0.06)), (X(0.42), Y(0.12)), (X(0.38), Y(0.3))], pc, OL, ow * 0.6)
+            for k2 in range(3):
+                L.line([(X(-0.25 + k2 * 0.12), Y(0.25)), (X(0.05 + k2 * 0.12), Y(0.0))], shade(pc, 1.4), 0.018 * u)
+        elif pe == "mono":
+            for k2 in range(3):
+                L.line([(X(0.3 - k2 * 0.2), Y(0.08 + k2 * 0.02)), (X(-0.2 - k2 * 0.05), Y(0.12 + k2 * 0.05))], shade(pc, 0.75), 0.016 * u)
+        elif pe == "desordenado":
+            for k2 in range(6):
+                L.poly([(X(-0.34 + k2 * 0.13), Y(0.1)), (X(-0.3 + k2 * 0.13), Y(-0.05)), (X(-0.22 + k2 * 0.13), Y(0.1))], pc)
     # ojos y cejas
     ey = 0.5
     for ex, sc in ((0.19, 1.0), (-0.06, 0.82)):
@@ -385,6 +456,15 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
             L.line([(X(ex - 0.08 * sc), Y(ey + 0.005)), (X(ex + 0.08 * sc), Y(ey + 0.005))], OL, 0.03 * u)
         L.poly([(X(ex - 0.1 * sc), Y(ey - 0.1)), (X(ex + 0.1 * sc), Y(ey - 0.13)), (X(ex + 0.11 * sc), Y(ey - 0.085)),
                 (X(ex - 0.1 * sc), Y(ey - 0.06))], c["cejas"])
+    if c["mujer"] and ojos:
+        L.line([(X(0.25), Y(ey - 0.04)), (X(0.29), Y(ey - 0.07))], OL, 0.022 * u)
+    if c["gafas"]:
+        for ex, sc in ((0.19, 1.0), (-0.06, 0.82)):
+            L.poly([(X(ex - 0.12 * sc), Y(ey - 0.07)), (X(ex + 0.12 * sc), Y(ey - 0.08)), (X(ex + 0.1 * sc), Y(ey + 0.06)),
+                    (X(ex - 0.1 * sc), Y(ey + 0.06))], (18, 16, 26), OL, ow * 0.6)
+            L.line([(X(ex - 0.06 * sc), Y(ey - 0.04)), (X(ex), Y(ey - 0.05))], (180, 200, 255), 0.02 * u)
+        L.line([(X(0.07), Y(ey - 0.05)), (X(0.04), Y(ey - 0.05))], OL, 0.03 * u)
+        L.line([(X(-0.16), Y(ey - 0.06)), (X(-0.32), Y(ey - 0.1))], OL, 0.025 * u)
     # nariz
     nz = c["nariz"]
     L.poly([(X(0.1), Y(0.52)), (X(0.2 + 0.06 * nz), Y(0.67)), (X(0.12), Y(0.7))], shade(piel, 0.6))
@@ -443,6 +523,8 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
         L.ell(X(0.0), Y(-0.08), 0.4 * u, 0.22 * u, cs, OL, ow)
     if c["gorro_pan"]:
         L.poly([(X(-0.36), Y(0.24)), (X(-0.32), Y(0.02)), (X(0.34), Y(0.02)), (X(0.38), Y(0.24))], (232, 224, 206), OL, ow)
+    if obj == "telefono":
+        L.poly([(X(-0.46), Y(0.4)), (X(-0.34), Y(0.36)), (X(-0.14), Y(1.0)), (X(-0.26), Y(1.06))], (24, 24, 30), OL, ow * 0.6)
     img = L.final()
     if tinte is None:
         img = claroscuro(img, (luz[0] * mira, luz[1]), k=0.2, fuerza=0.6, ref=int(2.0 * u))
@@ -640,6 +722,12 @@ def tono(f, dur, tipo="sin", amp=0.3, a=0.01, r=0.2):
         s = sum(np.sin(2 * np.pi * f * k * t) * (0.6 ** k) for k in range(1, 6)) * np.exp(-t * 5)
     elif tipo == "piano":
         s = sum(np.sin(2 * np.pi * f * k * t) * (0.5 ** k) for k in range(1, 7)) * np.exp(-t * 2.8)
+    elif tipo == "square":
+        s = np.sign(np.sin(2 * np.pi * f * t)) * 0.5 + 0.5 * np.sin(2 * np.pi * f * t)
+    elif tipo == "koto":
+        s = (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(4 * np.pi * f * t) + 0.25 * np.sin(6 * np.pi * f * t)) * np.exp(-t * 3.5)
+    elif tipo == "pad":
+        s = (np.sin(2 * np.pi * f * t) + np.sin(2 * np.pi * f * 1.006 * t) + 0.5 * np.sin(2 * np.pi * f * 0.997 * 2 * t)) / 2
     elif tipo == "bass":
         s = (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(4 * np.pi * f * t)) * np.exp(-t * 4)
     elif tipo == "acordeon":
@@ -726,6 +814,66 @@ def musica(estilo, dur, seed=0):
             if i % 16 == 0:
                 add(buf, tono(55, 1.2, "bass", 0.3) + ruido(1.2, 0.04, lp=200, seed=i), t)
             t += b / 2; i += 1
+    elif estilo == "citypop":   # city pop 80s: bajo funk, acordes maj7, caja de ritmos, melodía de sintetizador
+        bpm = 112; b = 60 / bpm
+        prog = [(53, [64, 67, 69, 72]), (52, [62, 65, 67, 71]), (50, [60, 64, 65, 69]), (55, [62, 65, 67, 71])]
+        mel = [76, 79, 81, 79, 76, 74, 72, 74, 76, 74, 72, 69, 72, 74, 76, 79]
+        t = 0; i = 0
+        while t < dur:
+            root, ch = prog[(i // 8) % 4]
+            st = i % 8
+            if st in (0, 3, 6):
+                add(buf, tono(mf(root - 12 + (12 if st == 3 else 0)), b * 0.45, "bass", 0.24), t)
+            if st in (0, 4):
+                add(buf, tono(60, 0.18, "bass", 0.35), t)            # bombo
+            if st in (2, 6):
+                add(buf, ruido(0.12, 0.13, hp=1800, seed=i) * np.exp(-np.arange(int(0.12 * SR)) / 1400), t)   # caja
+            add(buf, ruido(0.03, 0.03, hp=6000, seed=i + 7) * np.exp(-np.arange(int(0.03 * SR)) / 300), t + b / 4)
+            if st in (1, 5):
+                for n in ch:
+                    add(buf, tono(mf(n), b * 0.7, "pad", 0.022, 0.02, 0.2), t)
+            if st % 2 == 0:
+                add(buf, tono(mf(mel[(i // 2) % len(mel)]), b * 0.9, "square", 0.03, 0.01, 0.15), t)
+            t += b / 2; i += 1
+    elif estilo == "koto":      # koto en escala miyako-bushi, tranquilo
+        esc_ = [57, 58, 62, 64, 65, 69, 70, 74, 76]
+        b = 60 / 76; t = 0; i = 0
+        drone = tono(mf(45), dur + 1, "pad", 0.03, 2, 2)
+        add(buf, drone, 0)
+        while t < dur:
+            n = esc_[rng.randrange(len(esc_))]
+            add(buf, tono(mf(n), 1.6, "koto", 0.12), t)
+            if rng.random() < 0.35:
+                add(buf, tono(mf(n + 12 if n < 70 else n - 5), 1.2, "koto", 0.06), t + b / 2)
+            t += b * rng.choice([1, 1, 0.5, 1.5]); i += 1
+    elif estilo == "neon":      # tensión de sintetizador: pad oscuro + arpegio + pulso
+        add(buf, tono(mf(38), dur + 1, "pad", 0.05, 2, 2), 0)
+        add(buf, tono(mf(45), dur + 1, "pad", 0.03, 3, 2), 0)
+        b = 60 / 100; t = 0; i = 0
+        arp = [50, 53, 57, 60, 57, 53, 49, 53]
+        while t < dur:
+            add(buf, tono(mf(arp[i % 8] + 12), b / 2.2, "square", 0.025, 0.005, 0.1), t)
+            if i % 4 == 0:
+                add(buf, tono(48, 0.4, "bass", 0.3), t)
+            if i % 32 == 28:
+                add(buf, ruido(1.2, 0.05, lp=400, seed=i), t)
+            t += b / 2; i += 1
+    elif estilo == "nostalgia":   # final: piano eléctrico suave + pad, mayor
+        bpm = 84; b = 60 / bpm
+        prog = [(48, [64, 67, 71]), (45, [60, 64, 67]), (53, [64, 69, 72]), (55, [62, 65, 71])]
+        mel = [76, 74, 72, 71, 72, 74, 76, 79, 77, 76, 74, 72]
+        t = 0; i = 0
+        while t < dur:
+            root, ch = prog[(i // 4) % 4]
+            if i % 4 == 0:
+                add(buf, tono(mf(root - 12), b * 3.5, "bass", 0.18), t)
+                for n in ch:
+                    add(buf, tono(mf(n), b * 3.8, "pad", 0.02, 0.4, 0.8), t)
+            for n in ch:
+                add(buf, tono(mf(n), b * 0.9, "piano", 0.025), t + b * 0.5)
+            if i % 2 == 0:
+                add(buf, tono(mf(mel[(i // 2) % len(mel)]), b * 2, "piano", 0.07), t)
+            t += b; i += 1
     elif estilo == "mar":
         for k, n in enumerate([38, 45, 50, 53]):
             s = tono(mf(n), dur + 1, "sin", 0.05, 3, 3)
@@ -792,10 +940,18 @@ def sfx(nombre, seed=0):
     if nombre == "motor":
         t = np.arange(int(1.0 * SR)) / SR
         return (np.sign(np.sin(2 * np.pi * 38 * t)) * 0.05 + ruido(1.0, 0.04, lp=300, seed=8)).astype(np.float32)
+    if nombre == "rasgar":
+        out = np.zeros(int(0.9 * SR), np.float32)
+        for k in range(14):
+            add(out, ruido(0.06, 0.35, hp=1500, seed=k + 40) * np.exp(-np.arange(int(0.06 * SR)) / 900), k * 0.045)
+        return out
     return np.zeros(100, np.float32)
 
 
-AMB = {  # sonidos ambiente en bucle
+AMB = {
+    "neon": lambda d: (tono(120, d, "saw", 0.006, 0.2, 0.2) + ruido(d, 0.02, lp=2500, hp=300, seed=15)).astype(np.float32),
+    "pachinko": lambda d: (ruido(d, 0.05, hp=3500, seed=16) * (0.6 + 0.4 * (np.random.default_rng(5).random(int(d * SR)) > 0.7))).astype(np.float32),
+    "tren": lambda d: (ruido(d, 0.06, lp=300, seed=17) * (0.7 + 0.3 * np.sign(np.sin(2 * np.pi * 1.6 * np.arange(int(d * SR)) / SR)))).astype(np.float32),  # sonidos ambiente en bucle
     "lluvia": lambda d: ruido(d, 0.06, lp=4000, hp=400, seed=11),
     "olas": lambda d: ruido(d, 0.09, lp=600, seed=12) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.12 * np.arange(int(d * SR)) / SR)),
     "calle": lambda d: ruido(d, 0.025, lp=1200, seed=13),
@@ -853,9 +1009,22 @@ def _sprite_personaje(quien, x, enc, pose, mira, luz, boca, ojos, seed=0):
     return img, (int(px), int(py)), u
 
 
+GENTE = None   # función opcional (random.Random) -> kwargs de definir_personaje para la gente de fondo
+
+
 def _grupo_gente(x, tinte, seed, luz):
     """Pequeño grupo de figuras de fondo (siluetas tenues)."""
     r = random.Random(seed)
+    if GENTE is not None:
+        u = CH * 0.5 / 7.4
+        L = Image.new("RGBA", (int(u * 9), int(u * 8.2)), (0, 0, 0, 0))
+        for i in range(3):
+            nm = "_g%d" % i
+            definir_personaje(nm, **GENTE(r))
+            im, (fx, fy) = dibujar_persona(nm, u * r.uniform(0.9, 1.05), r.choice(["idle", "idle", "brazos", "habla_mano"]),
+                                           0, 1, r.choice([-1, 1]), luz, tinte=(tinte, 0.5))
+            L.paste(im, (int(u * (1.2 + i * 2.6) - fx), int(L.height - 4 - fy)), im)
+        return L, (int(x * CW - L.width / 2), int(CH * 0.9 - L.height))
     u = CH * 0.5 / 7.4
     L = Image.new("RGBA", (int(u * 9), int(u * 8.2)), (0, 0, 0, 0))
     hats = ["fedora", "gorra", "bombin", None, "fedora_lad"]
@@ -880,7 +1049,7 @@ class Plano:
         self.luz = luz
         tinte = esc_mod.tinte_fondo(p["esc"])
         self.chars = []
-        hablante = VOZ_A_PERS.get(spk)
+        hablante = getattr(esc_mod, "VOZ_A_PERS", VOZ_A_PERS).get(spk)
         for k, (quien, x, enc, pose, mira) in enumerate(p["ch"]):
             if quien == "gente":
                 im, pos = _grupo_gente(x, tinte, seed * 10 + k, luz)
@@ -994,14 +1163,14 @@ class Plano:
 
 
 class TituloActo:
-    def __init__(self, titulo, dur, n):
+    def __init__(self, titulo, dur, n, lugar="NUEVA YORK · 1925"):
         self.dur, self.titulo, self.n = dur, titulo, n
         L = Lienzo(W, H, P("ink"), 1)
         a, b = titulo.split(":", 1)
         L.text((W / 2, H / 2 - 95), a.strip(), font(F_TIT, 64), P("red"))
         L.text((W / 2, H / 2 + 20), b.strip(), font(F_TIT, 128), P("paper"))
         L.rect(W / 2 - 300, H / 2 + 110, W / 2 + 300, H / 2 + 116, P("red"))
-        L.text((W / 2, H / 2 + 165), "NUEVA YORK · 1925", font(F_TYPE, 30), P("light"))
+        L.text((W / 2, H / 2 + 165), lugar, font(F_TYPE, 30), P("light"))
         self.img = L.final().convert("RGB")
         self.arr = np.asarray(self.img)
 
@@ -1063,6 +1232,8 @@ def audio_acto(tl, total, esc_mod, ruta):
     pistas = {}
     for m in set(s[2] for s in segs):
         pistas[m] = musica(m, total + 1, seed=len(m))
+        if hasattr(esc_mod, "musica_vol"):
+            pistas[m] = pistas[m] * esc_mod.musica_vol(m)
     gain = {m: np.zeros(n, np.float32) for m in pistas}
     for t0, d, m in segs:
         i0 = int(t0 * SR); i1 = min(n, int((t0 + d) * SR))
@@ -1087,6 +1258,8 @@ def audio_acto(tl, total, esc_mod, ruta):
                 add(fx, sfx("latido") * 0.5, t0 + k)
         if "silbato" in f or p.get("ins") == "silbato":
             add(fx, sfx("silbato"), t0 + 0.3)
+        if "rasgar" in f:
+            add(fx, sfx("rasgar") * 0.8, t0 + 0.5)
         if "vidrio" in f:
             add(fx, sfx("vidrio", it["idx"]) * 0.7, t0 + 0.6)
         if "campanita" in it["data"][1]:
@@ -1149,7 +1322,7 @@ def render_acto(acto, esc_mod, salida, voz_dir, solo=None, preview=None):
 
 def _obj(it, esc_mod, acto):
     if it["kind"] == "titulo":
-        return TituloActo(it["data"], it["dur"], acto["n"])
+        return TituloActo(it["data"], it["dur"], acto["n"], acto.get("lugar", "NUEVA YORK · 1925"))
     a = it["voz"]
     hop = SR // FPS
     amp = np.array([np.abs(a[i:i + hop]).mean() for i in range(0, len(a), hop)]) * 4
