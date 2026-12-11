@@ -8,6 +8,8 @@ el enlace en historial.md. Si Metricool vuelve a funcionar (prueba al iniciar ca
 ## YouTube (borradores ya creados en vidIQ — solo falta `vidiq_social_post_publish` con postId + revision)
 | Video | Carpeta | Hora planeada | vidIQ postId | revision |
 |---|---|---|---|---|
+| Náufrago 3/3 FINAL (10-dic 18:00) | episodios/2026-12-10-1800-ruleta-niebla | sin hora; esperando el "sí" de Daniel | a9f0b188-849c-45de-bbbd-6890b434a7e9 | 1d851359 |
+| Dentista Edad de Piedra (11-dic 08:00) | episodios/2026-12-11-0800-dentista-piedra | 2026-12-11 08:00 (si se aprueba después, mover la hora); TikTok rechazado sin Music Usage Confirmation | 8e93454e-acf4-4cc8-b4ba-2934f91845ec | 0c42a7f9 |
 | Ruleta Era de Hielo 2/3 (30-nov 18:00) | episodios/2026-11-30-1800-ruleta-lago | OJO (2-dic): el borrador NO tiene hora (`scheduledFor: null`); publicarlo desde la tarea automática fue bloqueado por permisos → necesita que Daniel lo apruebe o lo suba a mano | b5289416-b5ce-4e7a-8078-311793a27026 | 6bc456fc |
 
 ## TikTok
