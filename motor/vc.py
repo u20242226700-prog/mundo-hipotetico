@@ -327,7 +327,7 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         pts = [(LX(dx, dy), Y(dy)) for dx, dy in right] + [(LX(-dx, dy), Y(dy)) for dx, dy in reversed(right)]
         dr.poly(pts, col, shade=shade)
     def LX(dx, dy): return x + S(dx) * st + lean * S(dy) * 0.25
-    pants = {"sudadera": (40, 52, 92), "pirata": (60, 44, 36), "heladero": (44, 46, 60), "vikingo": (96, 70, 48), "vikingo_coach": (96, 70, 48), "astronauta": (226, 228, 236), "piloto": (70, 64, 60), "marinero": (246, 246, 250), "explorador": (150, 122, 80), "vaquero": (58, 84, 140), "maquinista": (58, 92, 150), "azteca": SKIN, "pieles": (128, 88, 58), "obrero": (92, 74, 56), "samurai": (62, 62, 84), "corredor": (206, 40, 46), "barbero": (110, 70, 44), "griego": SKIN, "gamer": (52, 44, 96), "egipcio": SKIN, "naufrago": (96, 130, 170), "romano": SKIN, "cavernicola": SKIN, "polar": (44, 56, 96)}.get(traje, (40, 52, 92))
+    pants = {"sudadera": (40, 52, 92), "pirata": (60, 44, 36), "heladero": (44, 46, 60), "vikingo": (96, 70, 48), "vikingo_coach": (96, 70, 48), "vikingo_real": (96, 70, 48), "astronauta": (226, 228, 236), "piloto": (70, 64, 60), "marinero": (246, 246, 250), "explorador": (150, 122, 80), "vaquero": (58, 84, 140), "maquinista": (58, 92, 150), "azteca": SKIN, "pieles": (128, 88, 58), "obrero": (92, 74, 56), "samurai": (62, 62, 84), "corredor": (206, 40, 46), "barbero": (110, 70, 44), "griego": SKIN, "gamer": (52, 44, 96), "egipcio": SKIN, "naufrago": (96, 130, 170), "romano": SKIN, "cavernicola": SKIN, "polar": (44, 56, 96)}.get(traje, (40, 52, 92))
     shoe = {"sudadera": (30, 30, 40), "pirata": (24, 20, 20), "astronauta": (120, 126, 140), "explorador": (92, 60, 36), "vaquero": (120, 70, 36), "maquinista": (60, 40, 30), "azteca": (150, 96, 50), "pieles": (236, 230, 220), "obrero": (110, 70, 40), "samurai": (196, 160, 110), "barbero": (90, 56, 36), "griego": (150, 100, 56), "gamer": (200, 60, 60), "egipcio": (196, 150, 80), "naufrago": (150, 100, 56), "romano": (150, 100, 56), "cavernicola": (150, 104, 62), "polar": (120, 78, 44)}.get(traje, (30, 30, 40))
     # piernas
     for sx in (-1, 1):   # piernas que se afinan (muslo → rodilla → tobillo) y zapatillas grandes
@@ -780,6 +780,11 @@ def _nico(dr, x, y, s, t, traje="sudadera", arms=(15, 15), elbows=(0, 0), mouth=
         dr.chord(hx, hy - SH(95), SH(182), SH(170), 180, 360, (150, 156, 170))
         dr.rrect(hx - SH(190), hy - SH(110), hx + SH(190), hy - SH(82), SH(8), TURQ)
         dr.rrect(hx - SH(14), hy - SH(262), hx + SH(14), hy - SH(100), SH(6), (120, 126, 140))
+    if traje == "vikingo_real":   # casco redondo SIN cuernos (como los reales), franja turquesa y protector de nariz
+        dr.chord(hx, hy - SH(95), SH(184), SH(172), 180, 360, (150, 156, 170))
+        dr.rrect(hx - SH(192), hy - SH(110), hx + SH(192), hy - SH(80), SH(8), TURQ)
+        dr.rrect(hx - SH(14), hy - SH(262), hx + SH(14), hy - SH(100), SH(6), (120, 126, 140))
+        dr.rrect(hx - SH(13), hy - SH(96), hx + SH(13), hy + SH(10), SH(6), (120, 126, 140))
     if traje == "vikingo_coach":   # cinta deportiva turquesa
         dr.rrect(hx - SH(186), hy - SH(150), hx + SH(186), hy - SH(110), SH(14), TURQ)
         dr.poly([(hx + SH(170), hy - SH(140)), (hx + SH(250), hy - SH(170)), (hx + SH(240), hy - SH(100))], TURQ_D)
