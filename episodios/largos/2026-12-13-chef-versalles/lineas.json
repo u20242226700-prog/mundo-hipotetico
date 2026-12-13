@@ -1,0 +1,602 @@
+[
+{
+"i": 1,
+"voz": "N",
+"texto": "Versalles, una noche de mayo de mil seiscientos ochenta y dos. Cien velas encendidas y un salón lleno de oro."
+},
+{
+"i": 2,
+"voz": "N",
+"texto": "En tus manos llevas el plato del rey. Y en el bolsillo de tu delantal, un frasquito de cristal que no es tuyo."
+},
+{
+"i": 3,
+"voz": "VAL",
+"texto": "Solo unas gotas, cocinero. Nadie lo notará… y tu madre no perderá su granja."
+},
+{
+"i": 4,
+"voz": "N",
+"texto": "¿Cómo terminaste aquí? Pero empecemos por el principio."
+},
+{
+"i": 5,
+"voz": "N",
+"texto": "Es mil seiscientos ochenta. Te llamas Étienne, tienes diecinueve años y vives en una granja de Normandía, en el norte de Francia."
+},
+{
+"i": 6,
+"voz": "N",
+"texto": "Tu madre cultiva manzanas y guisantes. Y tú tienes un don: sabes exactamente cuándo un guisante está en su punto."
+},
+{
+"i": 7,
+"voz": "MADRE",
+"texto": "Étienne, tu tío escribió desde Versalles. Dice que en las cocinas del rey falta gente. Ve, hijo. Aquí ya no alcanza."
+},
+{
+"i": 8,
+"voz": "N",
+"texto": "La cosecha fue mala, y la granja debe dinero. Así que tomas tu bolsa, tu cuchillo y tres días de camino."
+},
+{
+"i": 9,
+"voz": "N",
+"texto": "Y entonces lo ves: Versalles. Pero no el palacio dorado de las postales. Una obra gigantesca, llena de andamios y barro."
+},
+{
+"i": 10,
+"voz": "N",
+"texto": "El rey Luis catorce, el Rey Sol, está convirtiendo un viejo pabellón de caza en el palacio más grande de Europa."
+},
+{
+"i": 11,
+"voz": "N",
+"texto": "Tu tío te lleva a las cocinas. Bóvedas de piedra, fuegos encendidos día y noche, ollas de cobre del tamaño de una tina."
+},
+{
+"i": 12,
+"voz": "N",
+"texto": "Y en medio del humo, gritando órdenes, está el maestro Gaspard. Bigote enorme, cuchara de madera y cero paciencia."
+},
+{
+"i": 13,
+"voz": "GAS",
+"texto": "¿Otro sobrino? ¡Este palacio está lleno de sobrinos! A ver, campesino: ¿sabes cocinar o solo sabes comer?"
+},
+{
+"i": 14,
+"voz": "TU",
+"texto": "Sé pelar, cortar, desplumar… y sé cuándo un guisante está perfecto, maestro."
+},
+{
+"i": 15,
+"voz": "GAS",
+"texto": "¡Ja! Guisantes. Empiezas en los fregaderos. Si rompes un plato de plata, lo pagas con tu sueldo de un año."
+},
+{
+"i": 16,
+"voz": "N",
+"texto": "Así que friegas. Ollas, sartenes, bandejas. Desde antes del amanecer hasta mucho después de medianoche."
+},
+{
+"i": 17,
+"voz": "N",
+"texto": "Allí conoces a Margot, una fregona de París, rápida con las manos y todavía más rápida con la lengua."
+},
+{
+"i": 18,
+"voz": "MAR",
+"texto": "Regla número uno, normando: aquí abajo nadie ve al rey. Regla número dos: nunca, nunca, toques la comida del rey."
+},
+{
+"i": 19,
+"voz": "TU",
+"texto": "¿Por qué no?"
+},
+{
+"i": 20,
+"voz": "MAR",
+"texto": "Porque en París la gente se está muriendo de miedo. Dicen que hay quien vende venenos como si fueran perfumes."
+},
+{
+"i": 21,
+"voz": "N",
+"texto": "Y Margot no exagera. Desde mil seiscientos setenta y siete, París vive el escándalo más oscuro del reinado: el Asunto de los Venenos."
+},
+{
+"i": 22,
+"voz": "N",
+"texto": "Adivinas, curanderas y nobles acusados de vender polvos y pócimas. El rey creó un tribunal especial solo para ellos."
+},
+{
+"i": 23,
+"voz": "N",
+"texto": "El veintidós de febrero de mil seiscientos ochenta, la más famosa de todas, una adivina llamada La Voisin, es condenada a muerte."
+},
+{
+"i": 24,
+"voz": "N",
+"texto": "Esa noche, en tu cuartito bajo el techo, piensas que todo eso está muy lejos de ti."
+},
+{
+"i": 25,
+"voz": "N",
+"texto": "Lo que no sabes es que, desde la puerta de la cocina, un hombre con peluca negra ya se fijó en el chico nuevo."
+},
+{
+"i": 26,
+"voz": "N",
+"texto": "Pasan los meses. Una mañana, Gaspard te manda al huerto del rey a buscar lechugas. Y lo que ves te deja con la boca abierta."
+},
+{
+"i": 27,
+"voz": "N",
+"texto": "El Huerto del Rey: nueve hectáreas, más de diez canchas de fútbol, rodeadas de muros para guardar el calor del sol."
+},
+{
+"i": 28,
+"voz": "N",
+"texto": "Lo construyen entre mil seiscientos setenta y ocho y mil seiscientos ochenta y tres. Cuesta más de un millón de libras."
+},
+{
+"i": 29,
+"voz": "N",
+"texto": "Lo dirige un abogado que se volvió jardinero: Jean-Baptiste de La Quintinie. Y él tiene un objetivo casi mágico."
+},
+{
+"i": 30,
+"voz": "QUI",
+"texto": "Su Majestad quiere fresas a finales de marzo, guisantes en abril y espárragos en enero. Yo engaño al invierno, muchacho."
+},
+{
+"i": 31,
+"voz": "N",
+"texto": "Usa muros que guardan el calor, campanas de vidrio sobre las plantas y montañas de estiércol caliente bajo la tierra."
+},
+{
+"i": 32,
+"voz": "N",
+"texto": "Te agachas junto a una fila de guisantes, abres una vaina y los pruebas."
+},
+{
+"i": 33,
+"voz": "TU",
+"texto": "Estos ya pasaron su punto, señor. Mañana estarán harinosos. Los de aquella fila, en cambio, están perfectos hoy."
+},
+{
+"i": 34,
+"voz": "N",
+"texto": "La Quintinie prueba los dos. Te mira. Vuelve a probar."
+},
+{
+"i": 35,
+"voz": "QUI",
+"texto": "Treinta jardineros tengo, y ninguno sabe eso. Desde hoy, tú eliges los guisantes del rey."
+},
+{
+"i": 36,
+"voz": "N",
+"texto": "Y es que en la corte hay una locura con los guisantes. Los nobles pagan fortunas por los primeros de la temporada."
+},
+{
+"i": 37,
+"voz": "N",
+"texto": "Las cartas de la época lo cuentan: algunas damas cenan con el rey… y luego, antes de dormir, se comen otro plato de guisantes a escondidas."
+},
+{
+"i": 38,
+"voz": "N",
+"texto": "Esa noche, Gaspard está furioso: el cocinero de las verduras se quemó la mano y nadie sabe preparar los guisantes del rey."
+},
+{
+"i": 39,
+"voz": "TU",
+"texto": "Déjeme intentarlo, maestro. Mantequilla, una pizca de azúcar, hojas de lechuga y fuego muy bajo. Como los hace mi madre."
+},
+{
+"i": 40,
+"voz": "GAS",
+"texto": "Si el rey los devuelve, campesino, vuelves a Normandía caminando. Y sin zapatos."
+},
+{
+"i": 41,
+"voz": "N",
+"texto": "Cocinas como nunca. Los guisantes salen brillantes, verdes, perfectos. Y suben hacia el rey."
+},
+{
+"i": 42,
+"voz": "N",
+"texto": "Porque el rey come muchísimo. Su cuñada, la princesa Palatina, escribió lo que le vio comer en una sola cena."
+},
+{
+"i": 43,
+"voz": "N",
+"texto": "Cuatro platos de sopa distintos, un faisán entero, una perdiz, un plato de ensalada, dos lonchas de jamón, fruta… y huevos duros."
+},
+{
+"i": 44,
+"voz": "N",
+"texto": "Esa noche esperas en la cocina. Una hora. Dos. Hasta que la puerta se abre de golpe."
+},
+{
+"i": 45,
+"voz": "MAR",
+"texto": "¡Étienne! ¡El rey se comió los guisantes y pidió más! ¡Y preguntó quién los hizo!"
+},
+{
+"i": 46,
+"voz": "N",
+"texto": "Gaspard no dice nada. Pero cuando te mira, en sus ojos no hay orgullo. Hay celos."
+},
+{
+"i": 47,
+"voz": "N",
+"texto": "En mayo de mil seiscientos ochenta y dos, el rey se muda para siempre a Versalles. Con él llega toda la corte: miles de personas."
+},
+{
+"i": 48,
+"voz": "N",
+"texto": "Y a ti te ascienden a la cocina más importante de Francia: la Boca del Rey, la que cocina solo para Su Majestad."
+},
+{
+"i": 49,
+"voz": "N",
+"texto": "La comida del rey no se prepara en las cocinas de los demás. Se cocina dentro del palacio, por seguridad."
+},
+{
+"i": 50,
+"voz": "N",
+"texto": "Cada plato sube en procesión: varios oficiales en fila, con fuentes de oro, de plata y de plata dorada."
+},
+{
+"i": 51,
+"voz": "N",
+"texto": "El rey almuerza solo, a la una de la tarde, en su habitación, mirando las ventanas. Y a las diez de la noche cena en público con su familia."
+},
+{
+"i": 52,
+"voz": "N",
+"texto": "Sopa y entradas. Luego asados y ensaladas. Luego postres. Luego fruta. Y todo eso, en menos de una hora."
+},
+{
+"i": 53,
+"voz": "N",
+"texto": "Por primera vez lo ves de cerca: la peluca enorme, los tacones rojos, la mirada de alguien que nunca ha esperado nada."
+},
+{
+"i": 54,
+"voz": "REY",
+"texto": "Los guisantes de esta noche… ¿son del muchacho de Normandía?"
+},
+{
+"i": 55,
+"voz": "TU",
+"texto": "Sí, Majestad. Cogidos esta mañana."
+},
+{
+"i": 56,
+"voz": "REY",
+"texto": "Que siga cogiéndolos él."
+},
+{
+"i": 57,
+"voz": "N",
+"texto": "Tres palabras del rey. Y de repente, en el palacio todos saben tu nombre. Incluido alguien que lo estaba esperando."
+},
+{
+"i": 58,
+"voz": "N",
+"texto": "Esa noche, en el jardín, junto a una fuente, te espera el hombre de la peluca negra."
+},
+{
+"i": 59,
+"voz": "N",
+"texto": "Es el marqués de Valcourt. Encaje en el cuello, anillos en cada dedo y una sonrisa que no llega a los ojos."
+},
+{
+"i": 60,
+"voz": "VAL",
+"texto": "Me dicen que el rey ya solo come guisantes que tocas tú. Qué honor… y qué responsabilidad."
+},
+{
+"i": 61,
+"voz": "N",
+"texto": "Saca una bolsa de terciopelo. Pesa. Suena a oro."
+},
+{
+"i": 62,
+"voz": "VAL",
+"texto": "Doscientas monedas de oro. Y la deuda de la granja de tu madre… pagada. Solo tienes que echar esto en el plato del rey."
+},
+{
+"i": 63,
+"voz": "N",
+"texto": "Un frasquito de cristal, sellado con cera roja."
+},
+{
+"i": 64,
+"voz": "TU",
+"texto": "¿Qué es?"
+},
+{
+"i": 65,
+"voz": "VAL",
+"texto": "Polvo de amor, muchacho. Mi sobrina quiere que el rey la mire con otros ojos. Nada más. Un pequeño favor entre amigos."
+},
+{
+"i": 66,
+"voz": "N",
+"texto": "Y antes de que puedas responder, el marqués ya no está. Solo queda el frasco… en tu mano."
+},
+{
+"i": 67,
+"voz": "N",
+"texto": "No duermes. Pones el frasco sobre la mesa y lo miras durante horas, como si fuera a hablar."
+},
+{
+"i": 68,
+"voz": "N",
+"texto": "Piensas en tu madre, en la granja, en la deuda. Doscientas monedas de oro. Solo unas gotas."
+},
+{
+"i": 69,
+"voz": "N",
+"texto": "Y entonces recuerdas algo. En el Asunto de los Venenos, mucha gente juraba que solo compraba polvos de amor."
+},
+{
+"i": 70,
+"voz": "N",
+"texto": "Hasta la amante del rey, Madame de Montespan, fue acusada de comprarlos. Nunca la juzgaron, pero el rumor llegó hasta el trono."
+},
+{
+"i": 71,
+"voz": "N",
+"texto": "Por la mañana se lo enseñas a la única persona en quien confías."
+},
+{
+"i": 72,
+"voz": "MAR",
+"texto": "Étienne… esta marca en la cera. Una cruz dentro de un círculo. Yo la vi en París, en las tiendas de esas adivinas."
+},
+{
+"i": 73,
+"voz": "MAR",
+"texto": "Esa gente no vende amor. Si el rey se enferma, ¿sabes a quién van a culpar? No al marqués. Al cocinero."
+},
+{
+"i": 74,
+"voz": "N",
+"texto": "Y lo entiendes de golpe. El marqués no te eligió por tus guisantes. Te eligió porque eres perfecto para cargar con la culpa."
+},
+{
+"i": 75,
+"voz": "N",
+"texto": "Las cifras del tribunal dan miedo: cuatrocientos cuarenta y dos sospechosos, trescientas sesenta y siete órdenes de arresto."
+},
+{
+"i": 76,
+"voz": "N",
+"texto": "Treinta y seis personas fueron ejecutadas. Y muchas otras terminaron en las galeras o desterradas para siempre."
+},
+{
+"i": 77,
+"voz": "TU",
+"texto": "Si lo tiro, el marqués buscará a otro. Si se lo digo a alguien, es mi palabra contra la de un noble."
+},
+{
+"i": 78,
+"voz": "N",
+"texto": "Guardas el frasco en el delantal y bajas a la cocina, decidido a pensar un plan. Pero llegas tarde."
+},
+{
+"i": 79,
+"voz": "N",
+"texto": "Gaspard está revisando los delantales de todos. Alguien le dejó una nota anónima."
+},
+{
+"i": 80,
+"voz": "GAS",
+"texto": "Aquí dice que un cocinero esconde algo para el rey. Todos, ¡vacíen los bolsillos! Tú también, normando."
+},
+{
+"i": 81,
+"voz": "N",
+"texto": "La nota es del marqués. Si no echas las gotas, te hunde. Si las echas, te hunde igual."
+},
+{
+"i": 82,
+"voz": "N",
+"texto": "Gaspard mete la mano en tu delantal. Y saca… un pañuelo. Una cuchara. Y nada más."
+},
+{
+"i": 83,
+"voz": "N",
+"texto": "Porque un segundo antes, cuando todos miraban al maestro, Margot te rozó al pasar. Y el frasco ahora está en su delantal."
+},
+{
+"i": 84,
+"voz": "GAS",
+"texto": "Mm. Limpio. Pero te estaré vigilando, campesino. A ti y a tus guisantes."
+},
+{
+"i": 85,
+"voz": "N",
+"texto": "Y esa tarde llega la orden: esta noche hay gran cena en público. El rey quiere guisantes. Y el marqués de Valcourt estará sentado a su lado."
+},
+{
+"i": 86,
+"voz": "N",
+"texto": "Tienes seis horas. Corres al huerto, donde La Quintinie está cerrando las puertas."
+},
+{
+"i": 87,
+"voz": "TU",
+"texto": "Señor, necesito su ayuda. No por mí. Por el rey."
+},
+{
+"i": 88,
+"voz": "N",
+"texto": "Le cuentas todo: el jardín, el oro, la cera roja, la nota. La Quintinie escucha sin decir una palabra."
+},
+{
+"i": 89,
+"voz": "QUI",
+"texto": "Conozco a un hombre que lleva años persiguiendo a esos vendedores de polvos. Se llama La Reynie, el jefe de la policía de París. Esta noche está en palacio."
+},
+{
+"i": 90,
+"voz": "N",
+"texto": "Margot le entrega el frasco al jefe de policía. Sellado. Intacto. Ahora solo falta que el marqués se delate solo."
+},
+{
+"i": 91,
+"voz": "N",
+"texto": "Diez de la noche. Cien velas. La familia real sentada, y detrás, decenas de cortesanos de pie mirando cenar al rey."
+},
+{
+"i": 92,
+"voz": "N",
+"texto": "Sube la procesión. Tú llevas los guisantes en una fuente de plata dorada. Te tiemblan las manos."
+},
+{
+"i": 93,
+"voz": "N",
+"texto": "El marqués te sigue con la mirada. Cuando dejas el plato frente al rey, sonríe. Cree que ya está hecho."
+},
+{
+"i": 94,
+"voz": "VAL",
+"texto": "¡Majestad, no lo pruebe! Me han advertido que ese cocinero esconde un veneno. ¡Que lo registren!"
+},
+{
+"i": 95,
+"voz": "N",
+"texto": "El salón se congela. Los guardias te sujetan. Te registran los bolsillos, el delantal, hasta los zapatos. Nada."
+},
+{
+"i": 96,
+"voz": "TU",
+"texto": "Majestad, los guisantes están limpios. Los cogí esta mañana y nadie los ha tocado más que yo."
+},
+{
+"i": 97,
+"voz": "N",
+"texto": "El rey mira el plato. Mira al marqués. Y dice la frase que nadie en ese salón olvidará."
+},
+{
+"i": 98,
+"voz": "REY",
+"texto": "Marqués, usted acusa al muchacho. Entonces pruebe usted los guisantes primero."
+},
+{
+"i": 99,
+"voz": "N",
+"texto": "El marqués se pone blanco como su peluca empolvada. Mira la cuchara. No se mueve."
+},
+{
+"i": 100,
+"voz": "VAL",
+"texto": "Yo… Majestad… esta noche no tengo hambre."
+},
+{
+"i": 101,
+"voz": "N",
+"texto": "Y con esa frase, lo confiesa todo. Porque solo alguien que cree que el plato está envenenado tiene miedo de probarlo."
+},
+{
+"i": 102,
+"voz": "N",
+"texto": "La Reynie da un paso al frente con el frasco en la mano. Sellado con cera roja… y el anillo del marqués marcado en ella."
+},
+{
+"i": 103,
+"voz": "N",
+"texto": "Los guardias se llevan al marqués de Valcourt. Y tú tomas una cuchara y pruebas los guisantes delante de todos."
+},
+{
+"i": 104,
+"voz": "TU",
+"texto": "Mantequilla, azúcar y fuego lento, Majestad. Nada más."
+},
+{
+"i": 105,
+"voz": "N",
+"texto": "El rey toma su cuchara. Prueba. Y por primera vez en toda la noche, sonríe."
+},
+{
+"i": 106,
+"voz": "N",
+"texto": "El marqués pierde todo: sus cargos, su lugar en la corte, y es desterrado lejos de París para siempre."
+},
+{
+"i": 107,
+"voz": "N",
+"texto": "Ese mismo año, mil seiscientos ochenta y dos, el rey cierra el tribunal especial. El Asunto de los Venenos termina."
+},
+{
+"i": 108,
+"voz": "N",
+"texto": "Al día siguiente, Gaspard te espera en la cocina con dos platos de sopa. Se sienta a tu lado. Tarda mucho en hablar."
+},
+{
+"i": 109,
+"voz": "GAS",
+"texto": "Hace treinta años que cocino para reyes, muchacho, y nunca tuve el valor que tú tuviste anoche. Come. Te lo ganaste."
+},
+{
+"i": 110,
+"voz": "N",
+"texto": "Unos días después llega una carta a Normandía. Sin firma. Con dinero suficiente para pagar la deuda de la granja."
+},
+{
+"i": 111,
+"voz": "N",
+"texto": "Nadie te dice quién la mandó. Pero el sello tiene un sol dorado."
+},
+{
+"i": 112,
+"voz": "N",
+"texto": "En mil seiscientos ochenta y cuatro terminan el Gran Común, un edificio de seis pisos junto al palacio, solo para alojar a la gente de servicio y dar de comer a la corte."
+},
+{
+"i": 113,
+"voz": "N",
+"texto": "La Quintinie te enseña todos sus secretos. Muere en mil seiscientos ochenta y ocho, y el huerto sigue produciendo sin él."
+},
+{
+"i": 114,
+"voz": "N",
+"texto": "Y la locura de los guisantes no termina nunca. Años después, Madame de Maintenon escribe: «Es una moda, una furia»."
+},
+{
+"i": 115,
+"voz": "N",
+"texto": "Margot se casa con un panadero de la villa y abre su propia tienda. Tú eres el primero en la fila cada mañana."
+},
+{
+"i": 116,
+"voz": "N",
+"texto": "¿Y tú? Te conviertes en oficial de la Boca del Rey. Durante treinta años, ningún guisante llega al rey sin pasar por tus manos."
+},
+{
+"i": 117,
+"voz": "N",
+"texto": "Y cuando por fin te retiras, vuelves a Normandía, a la granja de tu madre, con las manos llenas de semillas del huerto del rey."
+},
+{
+"i": 118,
+"voz": "N",
+"texto": "Siembras guisantes junto a los manzanos. Y los vecinos, cuando los prueban, empiezan a llamarlos «los guisantes del rey»."
+},
+{
+"i": 119,
+"voz": "N",
+"texto": "Ahora dime tú: ¿qué habrías hecho? ¿Echar las gotas y salvar la granja, huir del palacio… o arriesgarlo todo contra un marqués?"
+},
+{
+"i": 120,
+"voz": "N",
+"texto": "Y cuéntame en los comentarios cuál hago el próximo domingo: ¿el pirata del Caribe o el espía en Berlín?"
+}
+]

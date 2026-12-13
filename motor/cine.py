@@ -213,6 +213,13 @@ POSES = {
     "sake":       dict(A=((1.12, 2.3), (0.6, 1.3)), B=((-0.98, 2.55), (-0.92, 3.65)), obj="sake"),
     "telefono":   dict(A=((0.98, 2.55), (0.92, 3.65)), B=((-1.05, 1.75), (-0.36, 0.7)), obj="telefono"),
     "masa":       dict(A=((1.05, 2.4), (0.75, 2.45)), B=((-1.0, 2.4), (0.05, 2.5)), obj="masa"),
+    # --- añadidas 2026-12-13 (Chef de Versalles 1680)
+    "plato":      dict(A=((1.05, 2.45), (0.85, 2.3)), B=((-1.0, 2.45), (-0.05, 2.32)), obj="plato"),
+    "frasco":     dict(A=((1.15, 2.2), (0.72, 1.45)), B=((-0.98, 2.55), (-0.92, 3.65)), obj="frasco"),
+    "cesta":      dict(A=((1.0, 2.55), (1.02, 3.5)), B=((-0.98, 2.55), (-0.92, 3.65)), obj="cesta"),
+    "cuchara":    dict(A=((1.12, 2.25), (0.55, 1.05)), B=((-0.98, 2.55), (-0.92, 3.65)), obj="cuchara"),
+    "carta":      dict(A=((1.02, 2.45), (0.7, 2.05)), B=((-1.0, 2.45), (0.15, 2.1)), obj="carta"),
+    "guisante":   dict(A=((1.1, 2.3), (0.62, 1.75)), B=((-0.98, 2.55), (-0.92, 3.65)), obj="guisante"),
 }
 
 PERS = {}   # se llena con definir_personaje()
@@ -224,7 +231,8 @@ def definir_personaje(nombre, **kw):
                 corbata=None, chaleco=None, delantal=None, bigote=None, cejas=P("ink"), rayas=False,
                 mangas_cortas=False, tirantes=None, capa=None, gorro_pan=False, abrigo=False, mandibula=1.0,
                 nariz=1.0, edad=0, barba=False, palillo=False, cigarro=False,
-                gafas=False, pelo_estilo=None, kimono=None, obi=None, mujer=False, cadena=None)
+                gafas=False, pelo_estilo=None, kimono=None, obi=None, mujer=False, cadena=None,
+                pluma=None, encaje=None, bordado=None)
     base.update(kw)
     PERS[nombre] = base
 
@@ -356,6 +364,17 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
     L.poly([(X(-0.26), Y(1.08)), (X(0.0), Y(1.3)), (X(0.26), Y(1.08)), (X(0.22), Y(1.2)), (X(-0.22), Y(1.2))], cam, OL, ow * 0.7)
     if c["cadena"]:
         L.arc(X(0.0), Y(1.2), 0.24 * u, 0.3 * u, 20, 160, c["cadena"], 0.035 * u)
+    if c["encaje"]:   # corbata de encaje (jabot) del siglo XVII
+        ec = c["encaje"]
+        L.poly([(X(-0.22), Y(1.15)), (X(0.26), Y(1.15)), (X(0.3), Y(1.5)), (X(0.12), Y(1.82)), (X(-0.08), Y(1.8)), (X(-0.26), Y(1.5))], ec, OL, ow * 0.6)
+        for k2 in range(3):
+            L.arc(X(0.02), Y(1.3 + k2 * 0.15), 0.22 * u, 0.07 * u, 10, 170, shade(ec, 0.8), 0.015 * u)
+    if c["bordado"]:   # botones y galones dorados en la casaca
+        bc = c["bordado"]
+        for k2 in range(6):
+            L.ell(X(0.32), Y(1.9 + k2 * 0.3), 0.05 * u, 0.05 * u, bc, OL, ow * 0.4)
+        L.line([(X(0.42), Y(1.7)), (X(0.48), Y(3.6))], bc, 0.04 * u)
+        L.line([(X(-0.64 * an), Y(3.45)), (X(0.64 * an), Y(3.45))], bc, 0.05 * u)
     # --- objeto sostenido y brazo A
     obj = po.get("obj")
     if obj == "caja":
@@ -411,12 +430,55 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
     elif obj == "masa":
         L.ell(X(0.42), Y(2.68), 0.95 * u, 0.2 * u, (186, 150, 106), OL, ow)
         L.ell(X(0.4), Y(2.52), 0.5 * u, 0.15 * u, (236, 226, 200), OL, ow * 0.8)
+    elif obj == "plato":
+        L.ell(X(0.4), Y(2.3), 0.95 * u, 0.2 * u, (226, 186, 90), OL, ow)
+        L.ell(X(0.4), Y(2.27), 0.72 * u, 0.13 * u, (246, 214, 130))
+        L.chord(X(0.4), Y(2.22), 0.62 * u, 0.5 * u, 180, 360, (236, 200, 110))
+        L.arc(X(0.4), Y(2.22), 0.62 * u, 0.5 * u, 180, 360, OL, ow)
+        L.ell(X(0.4), Y(1.7), 0.08 * u, 0.06 * u, (246, 214, 130), OL, ow * 0.6)
+        L.line([(X(0.05), Y(2.0)), (X(0.2), Y(1.85))], (255, 240, 200), 0.03 * u)
+    elif obj == "frasco":
+        L.poly([(X(0.62), Y(1.25)), (X(0.82), Y(1.25)), (X(0.86), Y(1.55)), (X(0.58), Y(1.55))], (150, 200, 190), OL, ow * 0.7)
+        L.rect(X(0.66), Y(1.13), X(0.78), Y(1.25), (170, 30, 30), OL, ow * 0.5)
+        L.line([(X(0.65), Y(1.3)), (X(0.66), Y(1.48))], (230, 250, 245), 0.025 * u)
+    elif obj == "cesta":
+        L.chord(X(1.0), Y(3.7), 0.62 * u, 0.45 * u, 0, 180, (170, 120, 60))
+        L.arc(X(1.0), Y(3.7), 0.62 * u, 0.45 * u, 0, 180, OL, ow)
+        L.arc(X(1.0), Y(3.7), 0.55 * u, 0.6 * u, 180, 360, (120, 80, 40), 0.05 * u)
+        for k2 in range(7):
+            L.ell(X(0.55 + k2 * 0.15), Y(3.68 - (k2 % 2) * 0.05), 0.09 * u, 0.06 * u, (110, 170, 70), OL, ow * 0.4)
+        for k2 in range(3):
+            L.line([(X(0.45), Y(3.85 + k2 * 0.1)), (X(1.55), Y(3.85 + k2 * 0.1))], (130, 90, 45), 0.02 * u)
+    elif obj == "cuchara":
+        L.line([(X(0.55), Y(1.1)), (X(0.95), Y(1.9))], (150, 106, 60), 0.06 * u)
+        L.ell(X(0.48), Y(0.98), 0.1 * u, 0.07 * u, (170, 120, 70), OL, ow * 0.5)
+    elif obj == "carta":
+        L.poly([(X(-0.05), Y(1.75)), (X(0.85), Y(1.7)), (X(0.9), Y(2.4)), (X(0.0), Y(2.45))], (236, 224, 196), OL, ow * 0.7)
+        for k2 in range(5):
+            L.line([(X(0.08), Y(1.85 + k2 * 0.1)), (X(0.78), Y(1.82 + k2 * 0.1))], (110, 90, 70), 0.015 * u)
+        L.ell(X(0.45), Y(2.33), 0.06 * u, 0.06 * u, (170, 30, 30))
+    elif obj == "guisante":
+        L.poly([(X(0.4), Y(1.62)), (X(0.6), Y(1.5)), (X(0.9), Y(1.52)), (X(1.0), Y(1.62)), (X(0.7), Y(1.7))], (120, 180, 70), OL, ow * 0.6)
+        for k2 in range(4):
+            L.ell(X(0.55 + k2 * 0.11), Y(1.6), 0.045 * u, 0.045 * u, (160, 220, 100))
     # --- CABEZA (3/4 hacia la derecha)
     hx, hy = 0.0, 0.5
     piel = c["piel"]
     mj = c["mandibula"]
+    pe = c["pelo_estilo"]
+    if pe == "peluca":   # peluca larga de rizos (corte de Luis XIV) detrás de la cara
+        pc = c["pelo"]
+        for (px_, py_, rx_, ry_) in [(-0.5, 0.55, 0.3, 0.42), (-0.55, 1.05, 0.32, 0.4), (-0.45, 1.45, 0.3, 0.32),
+                                     (-0.2, 1.35, 0.28, 0.3), (0.32, 0.75, 0.2, 0.34), (0.36, 1.15, 0.22, 0.32),
+                                     (0.3, 1.45, 0.2, 0.25), (-0.1, 0.2, 0.45, 0.3)]:
+            L.ell(X(px_), Y(py_), rx_ * u, ry_ * u, pc, OL, ow * 0.7)
+            L.arc(X(px_), Y(py_), rx_ * 0.6 * u, ry_ * 0.6 * u, 200, 330, shade(pc, 1.35), 0.02 * u)
+    elif pe == "coleta":
+        L.ell(X(-0.44), Y(0.74), 0.065 * u, 0.15 * u, c["pelo"], OL, ow * 0.6)
+        L.rect(X(-0.48), Y(0.6), X(-0.4), Y(0.65), (60, 40, 30))
     # oreja
-    L.ell(X(-0.3), Y(0.56), 0.08 * u, 0.13 * u, piel, OL, ow * 0.8)
+    if pe != "peluca":
+        L.ell(X(-0.3), Y(0.56), 0.08 * u, 0.13 * u, piel, OL, ow * 0.8)
     # cráneo + mandíbula
     L.ell(X(hx), Y(0.42), 0.37 * u, 0.4 * u, piel, OL, ow)
     jaw = [(X(-0.36), Y(0.45)), (X(-0.3), Y(0.78)), (X(-0.12), Y(0.98 * mj + 0.02)), (X(0.12), Y(1.0 * mj)),
@@ -424,7 +486,6 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
     L.poly(jaw, piel, OL, ow)
     L.ell(X(hx), Y(0.42), 0.35 * u, 0.38 * u, piel)
     # pelo
-    pe = c["pelo_estilo"]
     if (not c["sombrero"] or c["sombrero"] in ("gorra",)) and pe != "calvo":
         pc = c["pelo"]
         if pe == "mono":
@@ -445,6 +506,10 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
         elif pe == "desordenado":
             for k2 in range(6):
                 L.poly([(X(-0.34 + k2 * 0.13), Y(0.1)), (X(-0.3 + k2 * 0.13), Y(-0.05)), (X(-0.22 + k2 * 0.13), Y(0.1))], pc)
+        elif pe == "peluca":
+            for (px_, py_) in [(-0.3, 0.02), (-0.12, -0.06), (0.06, -0.06), (0.24, 0.0), (0.38, 0.14), (-0.42, 0.18)]:
+                L.ell(X(px_), Y(py_), 0.15 * u, 0.13 * u, pc, OL, ow * 0.5)
+                L.arc(X(px_), Y(py_), 0.08 * u, 0.07 * u, 200, 330, shade(pc, 1.35), 0.018 * u)
     # ojos y cejas
     ey = 0.5
     for ex, sc in ((0.19, 1.0), (-0.06, 0.82)):
@@ -456,6 +521,8 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
             L.line([(X(ex - 0.08 * sc), Y(ey + 0.005)), (X(ex + 0.08 * sc), Y(ey + 0.005))], OL, 0.03 * u)
         L.poly([(X(ex - 0.1 * sc), Y(ey - 0.1)), (X(ex + 0.1 * sc), Y(ey - 0.13)), (X(ex + 0.11 * sc), Y(ey - 0.085)),
                 (X(ex - 0.1 * sc), Y(ey - 0.06))], c["cejas"])
+    if c["mujer"] and not boca:
+        L.line([(X(0.05), Y(0.845)), (X(0.19), Y(0.835))], (170, 70, 70), 0.045 * u)
     if c["mujer"] and ojos:
         L.line([(X(0.25), Y(ey - 0.04)), (X(0.29), Y(ey - 0.07))], OL, 0.022 * u)
     if c["gafas"]:
@@ -521,6 +588,24 @@ def dibujar_persona(nombre, u, pose="idle", boca=0, ojos=1, mira=1, luz=(-1, -0.
     elif sb == "chef":
         L.poly([(X(-0.34), Y(0.24)), (X(-0.3), Y(0.0)), (X(0.32), Y(0.0)), (X(0.36), Y(0.24))], cs, OL, ow)
         L.ell(X(0.0), Y(-0.08), 0.4 * u, 0.22 * u, cs, OL, ow)
+    elif sb == "ancho":   # sombrero de ala ancha con pluma (siglo XVII)
+        L.ell(X(0.02), Y(0.08), 0.7 * u, 0.14 * u, cs, OL, ow)
+        L.poly([(X(-0.34), Y(0.08)), (X(-0.3), Y(-0.24)), (X(0.32), Y(-0.24)), (X(0.36), Y(0.08))], cs, OL, ow)
+        L.rect(X(-0.35), Y(-0.04), X(0.37), Y(0.06), c["banda"])
+        if c["pluma"]:
+            pl = c["pluma"]
+            L.poly([(X(-0.3), Y(-0.05)), (X(-0.75), Y(-0.35)), (X(-0.95), Y(-0.1)), (X(-0.8), Y(0.25)), (X(-0.45), Y(0.12))], pl, OL, ow * 0.6)
+            for k2 in range(4):
+                L.line([(X(-0.4), Y(0.02)), (X(-0.85 + k2 * 0.05), Y(-0.25 + k2 * 0.12))], shade(pl, 0.8), 0.015 * u)
+    elif sb == "cofia":   # cofia blanca de mujer (siglo XVII): gorrito sobre la coronilla con volante
+        pc = c["pelo"]
+        L.chord(X(0.06), Y(0.42), 0.34 * u, 0.16 * u, 180, 360, pc)                   # flequillo
+        L.ell(X(-0.3), Y(0.4), 0.16 * u, 0.22 * u, cs, OL, ow * 0.8)                # parte de atrás
+        L.chord(X(-0.01), Y(0.32), 0.41 * u, 0.36 * u, 180, 360, cs)
+        L.arc(X(-0.01), Y(0.32), 0.41 * u, 0.36 * u, 180, 360, OL, ow)
+        for k2 in range(7):
+            a2 = math.radians(200 + k2 * 23)
+            L.ell(X(-0.01 + 0.43 * math.cos(a2)), Y(0.32 + 0.38 * math.sin(a2)), 0.06 * u, 0.05 * u, cs, OL, ow * 0.35)
     if c["gorro_pan"]:
         L.poly([(X(-0.36), Y(0.24)), (X(-0.32), Y(0.02)), (X(0.34), Y(0.02)), (X(0.38), Y(0.24))], (232, 224, 206), OL, ow)
     if obj == "telefono":
@@ -726,6 +811,16 @@ def tono(f, dur, tipo="sin", amp=0.3, a=0.01, r=0.2):
         s = np.sign(np.sin(2 * np.pi * f * t)) * 0.5 + 0.5 * np.sin(2 * np.pi * f * t)
     elif tipo == "koto":
         s = (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(4 * np.pi * f * t) + 0.25 * np.sin(6 * np.pi * f * t)) * np.exp(-t * 3.5)
+    elif tipo == "clave":   # clavecín: armónicos brillantes, ataque seco, caída rápida
+        s = sum(np.sin(2 * np.pi * f * k * t + k) * (0.75 ** k) for k in range(1, 10)) * np.exp(-t * 4.5)
+    elif tipo == "flauta":
+        vib = 1 + 0.004 * np.sin(2 * np.pi * 5.2 * t)
+        s = (np.sin(2 * np.pi * f * vib * t) + 0.12 * np.sin(4 * np.pi * f * vib * t))
+    elif tipo == "trompeta":
+        s = sum(np.sin(2 * np.pi * f * k * t) * (0.8 ** k) for k in range(1, 8)) * (1 - np.exp(-t * 30))
+    elif tipo == "cuerda":
+        vib = 1 + 0.003 * np.sin(2 * np.pi * 5.5 * t)
+        s = sum(np.sin(2 * np.pi * f * k * vib * t) / k for k in range(1, 6)) * 0.6
     elif tipo == "pad":
         s = (np.sin(2 * np.pi * f * t) + np.sin(2 * np.pi * f * 1.006 * t) + 0.5 * np.sin(2 * np.pi * f * 0.997 * 2 * t)) / 2
     elif tipo == "bass":
@@ -873,6 +968,72 @@ def musica(estilo, dur, seed=0):
                 add(buf, tono(mf(n), b * 0.9, "piano", 0.025), t + b * 0.5)
             if i % 2 == 0:
                 add(buf, tono(mf(mel[(i // 2) % len(mel)]), b * 2, "piano", 0.07), t)
+            t += b; i += 1
+    elif estilo == "barroco":   # minueto en re mayor: clavecín + bajo continuo (corte de Luis XIV)
+        b = 60 / 108
+        prog = [(50, [62, 66, 69]), (55, [62, 67, 71]), (57, [61, 64, 69]), (50, [62, 66, 69]),
+                (47, [62, 66, 71]), (52, [64, 67, 71]), (45, [61, 64, 69]), (50, [62, 66, 69])]
+        mel = [74, 76, 78, 79, 81, 79, 78, 76, 74, 73, 71, 73, 74, 69, 71, 73, 74, 78, 76, 74, 73, 71, 69, 74]
+        t = 0; i = 0
+        while t < dur:
+            root, ch = prog[(i // 3) % len(prog)]
+            if i % 3 == 0:
+                add(buf, tono(mf(root - 12), b * 2.5, "clave", 0.12), t)
+            else:
+                add(buf, tono(mf(ch[i % 3]), b * 0.8, "clave", 0.04), t)
+            m = mel[i % len(mel)]
+            add(buf, tono(mf(m), b * 0.9, "clave", 0.07), t)
+            if i % 6 == 5:
+                add(buf, tono(mf(m + 2), b * 0.4, "clave", 0.04), t + b / 2)
+            t += b; i += 1
+    elif estilo == "intriga":   # clavecín en re menor, lento, con cuerdas graves sostenidas
+        add(buf, tono(mf(38), dur + 1, "cuerda", 0.04, 2, 2), 0)
+        b = 60 / 80
+        arp = [62, 65, 69, 74, 69, 65, 61, 64, 69, 73, 69, 64]
+        t = 0; i = 0
+        while t < dur:
+            add(buf, tono(mf(arp[i % 12]), b * 0.9, "clave", 0.05), t)
+            if i % 12 == 0:
+                add(buf, tono(mf(50 if (i // 12) % 2 == 0 else 45), b * 11, "cuerda", 0.025, 0.8, 1.0), t)
+            if i % 24 == 18:
+                add(buf, tono(55, 0.8, "bass", 0.22), t)
+            t += b / 2; i += 1
+    elif estilo == "campo":     # pastoral: flauta en sol mayor sobre bordón
+        add(buf, tono(mf(43), dur + 1, "pad", 0.03, 2, 2), 0)
+        add(buf, tono(mf(50), dur + 1, "pad", 0.02, 2, 2), 0)
+        b = 60 / 90
+        mel = [67, 71, 74, 72, 71, 69, 67, 69, 71, 72, 74, 76, 74, 71, 69, 67]
+        t = 0; i = 0
+        while t < dur:
+            add(buf, tono(mf(mel[i % 16] + 12), b * (1.8 if i % 4 == 3 else 0.95), "flauta", 0.05, 0.05, 0.15), t)
+            if i % 2 == 0:
+                add(buf, tono(mf([55, 59, 62][(i // 2) % 3]), b * 1.6, "pluck", 0.05), t)
+            t += b * (2 if i % 4 == 3 else 1); i += 1
+    elif estilo == "fanfarria":   # trompetas y timbales (entrada del rey)
+        b = 60 / 96
+        mel = [62, 62, 66, 69, 74, 69, 66, 69, 71, 69, 67, 66, 64, 62, 64, 66]
+        t = 0; i = 0
+        while t < dur:
+            add(buf, tono(mf(mel[i % 16]), b * 0.9, "trompeta", 0.05, 0.02, 0.12), t)
+            add(buf, tono(mf(mel[i % 16] - 9 if i % 2 else mel[i % 16] - 12), b * 0.9, "trompeta", 0.025, 0.02, 0.12), t)
+            if i % 4 == 0:
+                add(buf, tono(mf(38), 0.6, "bass", 0.3) + ruido(0.6, 0.05, lp=250, seed=i), t)
+            if i % 4 == 2:
+                add(buf, tono(mf(33), 0.5, "bass", 0.24), t)
+            t += b; i += 1
+    elif estilo == "minueto_final":   # final cálido: clavecín + flauta en sol mayor
+        b = 60 / 96
+        prog = [(43, [59, 62, 67]), (48, [60, 64, 67]), (50, [57, 62, 66]), (43, [59, 62, 67])]
+        mel = [79, 78, 76, 74, 72, 71, 72, 74, 76, 74, 71, 67]
+        t = 0; i = 0
+        while t < dur:
+            root, ch = prog[(i // 6) % 4]
+            if i % 3 == 0:
+                add(buf, tono(mf(root - 12), b * 2.6, "clave", 0.1), t)
+                add(buf, tono(mf(mel[(i // 3) % len(mel)]), b * 2.7, "flauta", 0.045, 0.06, 0.3), t)
+            else:
+                for n in ch:
+                    add(buf, tono(mf(n), b * 0.7, "clave", 0.025), t)
             t += b; i += 1
     elif estilo == "mar":
         for k, n in enumerate([38, 45, 50, 53]):

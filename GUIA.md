@@ -405,6 +405,13 @@ Nico ni nada de eso". → NO usar compilar.py ni reciclar Shorts. NO aparece Nic
   (gente de fondo de la época), `acto["lugar"]` (subtítulo del título de acto), `escenas.musica_vol(m)`, y `escenas.luz(esc)`
   puede cambiar `cine.PALETA["lamp"]` (color de la luz de contorno por escena: neón magenta/cian vs. ámbar).
   Fuentes japonesas: `/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc` y `NotoSerifCJK-Bold.ttc`.
+- **Ampliado el 2026-12-13 (3.er largo: Chef de Versalles 1680, `episodios/largos/2026-12-13-chef-versalles/`):** `pelo_estilo`
+  `peluca` (peluca larga de rizos, siglo XVII) y `coleta`; sombreros `ancho` (+ `pluma`) y `cofia`; `encaje` (corbata de encaje),
+  `bordado` (botones y galones); poses `plato` (fuente con campana), `frasco`, `cesta`, `cuchara`, `carta`, `guisante`; labios para
+  `mujer`; timbres `clave` (clavecín), `flauta`, `trompeta`, `cuerda`; músicas `barroco`, `intriga`, `campo`, `fanfarria`,
+  `minueto_final`. Las escenas pueden añadir sonidos ambiente con `cine.AMB["nombre"] = fn(dur)`. Para una mujer con vestido largo usa
+  `kimono=<color del vestido>` + `obi` + `delantal`. Voces: `procesar_voz.sh 1.6 1.3` (narrador ×1.6, personajes ×1.3, quita pausas
+  > 0,3 s) → 12.000 caracteres de guion = 9:53. El render con 2 CPU tarda ~25 min (2 procesos, 3 actos cada uno).
 - Voces del largo: 3 subagentes en paralelo (narrador mitad A, mitad B, personajes) → ~6 min. El resultado de Speko se guarda
   solo en `tool-results/…txt` y el .wav en `tool-results/mcp-Speko-blob-….wav` (la ruta viene en el texto del .txt).
   Narrador ×1.45 y personajes ×1.25 dan ≈ 9:48 con ~10.000 caracteres de guion.
