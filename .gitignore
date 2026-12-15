@@ -5,3 +5,5 @@ motor/__pycache__/
 episodios/**/audio.wav
 episodios/**/big*.png
 episodios/**/sheet_*.png
+episodios/**/voz/v[0-9][0-9].wav
+episodios/**/voz/v[0-9][0-9][0-9].wav
