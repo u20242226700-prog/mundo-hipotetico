@@ -1,2 +1,7 @@
 __pycache__/
 motor/__pycache__/
+
+# temporales de render y previsualización
+episodios/**/audio.wav
+episodios/**/big*.png
+episodios/**/sheet_*.png
