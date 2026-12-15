@@ -18,6 +18,7 @@ el enlace en historial.md. Si Metricool vuelve a funcionar (prueba al iniciar ca
 | ¿Por qué ruedas del tren en CONO? (14-dic 08:00) | episodios/2026-12-14-0800-ruedas-cono | 2026-12-14 08:00 (si se aprueba después, mover la hora); TikTok sin destino | 1936d077-e8ed-48dc-94c0-192741daa38e | ce12accd |
 | Ruleta Marte 3/3 FINAL (14-dic 18:00) | episodios/2026-12-14-1800-ruleta-despegue | 2026-12-14 18:00 (si se aprueba después, mover la hora); TikTok sin destino | 0bdcba91-e27a-479e-83e5-fbd65e1e6c4c | 7f95de96 |
 | Call center en Mesopotamia (15-dic 08:00) | episodios/2026-12-15-0800-callcenter-mesopotamia | 2026-12-15 08:00 (si se aprueba después, mover la hora); TikTok sin destino | f0858ef4-c4be-4c78-a331-21569223ac67 | 2198e3c2 |
+| Ruleta Titanic 1/3 (15-dic 18:00) | episodios/2026-12-15-1800-ruleta-titanic | 2026-12-15 18:00 (si se aprueba después, mover la hora); TikTok sin destino | 93a14fea-721e-4378-a69f-7cc31cf723ec | 59e76061 |
 | Ruleta Era de Hielo 2/3 (30-nov 18:00) | episodios/2026-11-30-1800-ruleta-lago | OJO (2-dic): el borrador NO tiene hora (`scheduledFor: null`); publicarlo desde la tarea automática fue bloqueado por permisos → necesita que Daniel lo apruebe o lo suba a mano | b5289416-b5ce-4e7a-8078-311793a27026 | 6bc456fc |
 
 ## TikTok
